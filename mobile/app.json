@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "S(#)CIAL",
+    "slug": "social-india-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#171717"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "in.impresario.social"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FF6900"
+      },
+      "package": "in.impresario.social"
+    },
+    "extra": {
+      "apiBaseUrl": "http://localhost:3000"
+    }
+  }
+}

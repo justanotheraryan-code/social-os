@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF7A1A"/>
+      <stop offset="100%" stop-color="#D94F00"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#cbg)"/>
+  <circle cx="200" cy="215" r="145" fill="#171717" opacity="0.16"/>
+  <!-- Shadow -->
+  <ellipse cx="212" cy="342" rx="82" ry="18" fill="#171717" opacity="0.4"/>
+  <!-- Tall Patiala Glass -->
+  <path d="M138 92 L262 92 L248 334 C247 342 240 348 232 348 L168 348 C160 348 153 342 152 334 Z" fill="#1C1917" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- Amber drink liquid -->
+  <path d="M146 132 L254 132 L242 330 C241 336 236 340 230 340 L170 340 C164 340 159 336 158 330 Z" fill="#F59E0B"/>
+  <path d="M146 132 L254 132 L250 198 L150 198 Z" fill="#FBBF24" opacity="0.8"/>
+  <!-- Paan leaf garnish -->
+  <path d="M235 128 C258 76 298 66 306 94 C312 118 272 146 235 128 Z" fill="#16A34A" stroke="#171717" stroke-width="3"/>
+  <path d="M242 122 L292 94" stroke="#86EFAC" stroke-width="2"/>
+  <!-- Ice cubes -->
+  <rect x="164" y="148" width="34" height="34" rx="6" fill="#FFFBEB" opacity="0.72" transform="rotate(-12 181 165)"/>
+  <rect x="204" y="160" width="32" height="32" rx="6" fill="#FFFBEB" opacity="0.65" transform="rotate(15 220 176)"/>
+  <rect x="172" y="205" width="32" height="32" rx="6" fill="#FFFBEB" opacity="0.5" transform="rotate(8 188 221)"/>
+  <!-- Lime wedge -->
+  <circle cx="140" cy="96" r="28" fill="#84CC16" stroke="#171717" stroke-width="3.5"/>
+  <circle cx="140" cy="96" r="20" fill="#ECFCCB"/>
+  <!-- Stamp label on glass -->
+  <rect x="160" y="256" width="80" height="34" rx="4" fill="#171717"/>
+  <text x="200" y="278" fill="#FF6900" font-family="Impact, sans-serif" font-size="16" text-anchor="middle" letter-spacing="1.5">PATIALA</text>
+  <!-- Corner bracket badge -->
+  <text x="22" y="38" fill="#171717" font-family="monospace" font-weight="900" font-size="14">[BAR · CALIBRATED]</text>
+</svg>

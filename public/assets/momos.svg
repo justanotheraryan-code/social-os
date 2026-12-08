@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="mbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6900"/>
+      <stop offset="100%" stop-color="#C84600"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#mbg)"/>
+  <!-- Enamel metal plate -->
+  <circle cx="208" cy="222" r="134" fill="#171717" opacity="0.35"/>
+  <circle cx="200" cy="212" r="134" fill="#F8FAFC" stroke="#171717" stroke-width="7"/>
+  <circle cx="200" cy="212" r="112" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <!-- Red chili dipping chutney bowl -->
+  <circle cx="246" cy="180" r="34" fill="#171717"/>
+  <circle cx="246" cy="180" r="27" fill="#DC2626"/>
+  <circle cx="240" cy="174" r="6" fill="#FCA5A5" opacity="0.6"/>
+  <!-- Steamed pleated momos -->
+  <g fill="#FEF3C7" stroke="#171717" stroke-width="3">
+    <path d="M126 172 C136 140 176 140 186 172 C174 188 138 188 126 172 Z"/>
+    <path d="M112 222 C122 190 164 190 174 222 C162 238 124 238 112 222 Z"/>
+    <path d="M164 252 C174 220 218 220 228 252 C216 268 176 268 164 252 Z"/>
+    <path d="M216 244 C226 212 268 212 278 244 C266 260 228 260 216 244 Z"/>
+    <path d="M166 202 C176 172 212 172 222 202 C210 216 178 216 166 202 Z"/>
+  </g>
+  <!-- Cilantro garnish dots -->
+  <circle cx="156" cy="166" r="4" fill="#16A34A"/>
+  <circle cx="195" cy="238" r="4" fill="#16A34A"/>
+  <circle cx="246" cy="236" r="4" fill="#16A34A"/>
+  <!-- Steam lines -->
+  <path d="M165 88 Q155 70 168 54" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M205 82 Q195 62 208 46" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <path d="M245 92 Q235 72 248 56" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+  <text x="22" y="376" fill="#171717" font-family="monospace" font-weight="900" font-size="14">[HOT OFF THE STEAMER]</text>
+</svg>

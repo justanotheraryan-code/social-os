@@ -1,0 +1,19 @@
+{
+  "name": "S(#)CIAL — Order, Waitlist & Club",
+  "short_name": "S(#)CIAL",
+  "description": "Zero-lag in-venue ordering, live bar tracking, entry waitlist & SOCIAL Club loyalty app.",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171717",
+  "theme_color": "#FF6900",
+  "icons": [
+    {
+      "src": "/assets/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

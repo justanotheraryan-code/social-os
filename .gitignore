@@ -1,0 +1,6 @@
+node_modules/
+server/state.json
+.DS_Store
+*.log
+mobile/node_modules/
+mobile/.expo/

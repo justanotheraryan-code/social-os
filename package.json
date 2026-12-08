@@ -1,0 +1,22 @@
+{
+  "name": "social-os-platform",
+  "version": "1.0.0",
+  "description": "S(#)CIAL OS — Native-speed Guest App, Brand Website, Live Entry Waitlist, Floor/Room Allocation & Smart Bar Batching Engine for Impresario Social",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "social",
+    "impresario",
+    "hospitality",
+    "bar-kds",
+    "waitlist",
+    "pwa",
+    "mobile-app"
+  ]
+}

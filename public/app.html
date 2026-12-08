@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF6900" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>S(#)CIAL App — Table T-24 · Cyber Hub SOCIAL</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <style>
+    body {
+      background: #121212;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: #FFFFFF;
+      color: var(--social-black);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--social-border-light);
+      padding: 11px 14px 9px;
+    }
+    .app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .venue-id {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .logo-badge {
+      background: var(--social-black);
+      color: #FFFFFF;
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-family: var(--font-stencil);
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+    }
+    .logo-badge span { color: var(--social-orange); }
+
+    .table-pill-btn {
+      border: 1.5px solid var(--social-orange);
+      background: #FFF6F0;
+      color: var(--social-orange);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .greeting-strip {
+      margin-top: 7px;
+      background: #171717;
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+    .greeting-strip strong { color: var(--social-orange); }
+
+    /* Body */
+    .app-body {
+      flex: 1;
+      padding: 12px 14px 152px;
+      overflow-y: auto;
+    }
+
+    .quick-pings {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 11px;
+      scrollbar-width: none;
+    }
+    .quick-pings::-webkit-scrollbar { display: none; }
+    .ping-chip {
+      flex-shrink: 0;
+      border: 1px solid var(--social-border-light);
+      background: var(--social-offwhite);
+      color: var(--social-black);
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ping-chip:hover {
+      border-color: var(--social-orange);
+      background: #FFF2E8;
+      color: var(--social-orange);
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-input {
+      flex: 1;
+      border: 1.5px solid var(--social-border-light);
+      border-radius: var(--radius-pill);
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      background: var(--social-offwhite);
+      color: var(--social-black);
+    }
+    .search-input:focus { border-color: var(--social-orange); background: #FFFFFF; outline: none; }
+    .veg-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--social-border-light);
+      cursor: pointer;
+      background: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    /* 2-col Bracket Category Tiles */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+    .cat-tile {
+      position: relative;
+      border-radius: 14px;
+      padding: 12px 11px;
+      min-height: 86px;
+      border: 2px solid transparent;
+      background: linear-gradient(155deg, #FF6900 0%, #B93F00 65%, #231F1F 100%);
+      color: #FFFFFF;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.25s var(--ease-social), border-color 0.25s;
+    }
+    .cat-tile.active {
+      border-color: #171717;
+      box-shadow: 0 8px 18px rgba(255, 105, 0, 0.35);
+      transform: translateY(-1px);
+    }
+    .cat-tile img {
+      position: absolute;
+      right: -10px;
+      bottom: -10px;
+      width: 62px;
+      height: 62px;
+      border-radius: 10px;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .cat-tile .st { font-family: var(--font-stencil); font-size: 0.9rem; line-height: 1.1; position: relative; z-index: 2; }
+    .cat-tile .lb { font-size: 0.72rem; font-weight: 700; position: relative; z-index: 2; }
+
+    /* Tier > 1 "Your Usuals" quick-order rail */
+    .usuals-strip {
+      background: linear-gradient(135deg, #171717 0%, #2B170A 100%);
+      color: #FFFFFF;
+      border: 1.5px solid var(--social-orange);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 13px;
+    }
+    .usuals-rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-top: 8px;
+      scrollbar-width: none;
+    }
+    .usuals-rail::-webkit-scrollbar { display: none; }
+    .usual-card {
+      flex-shrink: 0;
+      width: 158px;
+      background: #231F1F;
+      border: 1px solid rgba(255, 105, 0, 0.35);
+      border-radius: 11px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .subcat-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .subcat-strip::-webkit-scrollbar { display: none; }
+    .subcat-pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--social-border-light);
+      background: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--social-muted-dark);
+      cursor: pointer;
+    }
+    .subcat-pill.active { background: var(--social-orange); border-color: var(--social-orange); color: #FFFFFF; }
+
+    .others-plate {
+      background: var(--social-black);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      border-left: 4px solid var(--social-orange);
+    }
+
+    .dish-row {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 11px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--social-border-light);
+      align-items: start;
+    }
+    .dish-thumb-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--social-orange);
+    }
+    .dish-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .dish-flavor-tag {
+      position: absolute;
+      bottom: 4px; left: 4px; right: 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      padding: 2px 3px;
+      border-radius: 4px;
+      background: rgba(23, 23, 23, 0.88);
+    }
+    .add-btn {
+      border: 1.5px solid var(--social-orange);
+      background: #FFFFFF;
+      color: var(--social-orange);
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .add-btn:hover { background: var(--social-orange); color: #FFFFFF; }
+
+    /* Orders tab */
+    .round-block {
+      background: var(--social-offwhite);
+      border: 1px solid var(--social-border-light);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .round-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #D6CEC6;
+    }
+    .order-item-line {
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .order-item-line:last-child { border-bottom: 0; }
+    .ordered-by-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #171717;
+      color: #FFFFFF;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+    }
+    .ordered-by-pill.peer { background: #FFF2E8; color: #C2410C; border: 1px solid #FDBA74; }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .st-queued { background: #FEF3C7; color: #B45309; }
+    .st-preparing { background: #FFEDD5; color: #C2410C; }
+    .st-ready { background: #DCFCE7; color: #15803D; }
+    .st-served { background: #E5E7EB; color: #374151; }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #171717;
+      color: #FF6900;
+    }
+    .timer-pill.overdue { background: #DC2626; color: #FFFFFF; }
+    .timer-pill.grace { background: #F59E0B; color: #171717; }
+    .comp-banner {
+      margin-top: 6px;
+      background: #DCFCE7;
+      border: 1.5px solid #16A34A;
+      color: #14532D;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* E-Bill */
+    .ebill-card {
+      background: #FFFFFF;
+      border: 1.5px solid #E2DDD6;
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .bill-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin: 12px 0;
+    }
+    .bill-table th {
+      text-align: left;
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      color: var(--social-muted-dark);
+      border-bottom: 1.5px solid var(--social-border-light);
+      padding: 6px 4px;
+    }
+    .bill-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid #F3EFEA;
+      vertical-align: top;
+    }
+    .split-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin: 10px 0;
+    }
+    .split-tab {
+      border: 1.5px solid var(--social-border-light);
+      background: var(--social-offwhite);
+      color: var(--social-black);
+      padding: 7px 4px;
+      border-radius: 9px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .split-tab.active { background: var(--social-black); color: var(--social-orange); border-color: var(--social-black); }
+
+    /* Floating Cart */
+    .cart-float {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(436px, calc(100vw - 24px));
+      background: var(--social-orange);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 11px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 28px rgba(255, 105, 0, 0.45);
+      z-index: 40;
+      cursor: pointer;
+    }
+    .cart-float.show { display: flex; }
+
+    /* REDESIGNED BOTTOM NAV BAR WITH CENTER RAISED # SCANNER BUTTON */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: #171717;
+      border-top: 1px solid #2E2927;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr 1fr 1fr;
+      align-items: center;
+      padding: 6px 4px 10px;
+      z-index: 45;
+    }
+    .bnav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: #9E9691;
+      cursor: pointer;
+      padding: 4px 2px;
+      position: relative;
+    }
+    .bnav-btn.active { color: var(--social-orange); }
+    .bnav-btn .ico { font-size: 1.12rem; line-height: 1; }
+    .bnav-badge {
+      position: absolute;
+      top: 0;
+      right: 14px;
+      background: #16A34A;
+      color: #FFFFFF;
+      font-size: 0.55rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+    .bnav-center-scan {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-top: -26px;
+      color: #FFFFFF;
+    }
+    .scan-hash-orb {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: var(--social-orange);
+      border: 3px solid #171717;
+      box-shadow: 0 8px 22px rgba(255, 105, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-stencil);
+      font-size: 1.85rem;
+      color: #FFFFFF;
+      transition: transform 0.25s var(--ease-social);
+    }
+    .bnav-center-scan:active .scan-hash-orb { transform: scale(0.92); }
+    .scan-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: var(--social-orange);
+      margin-top: 3px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Modal Sheets */
+    dialog.app-sheet {
+      background: #FFFFFF;
+      color: var(--social-black);
+      border: none;
+      border-radius: 20px;
+      padding: 0;
+      width: min(426px, calc(100vw - 24px));
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    dialog.app-sheet::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    .sheet-head {
+      padding: 15px 18px;
+      border-bottom: 1px solid #E8E3DC;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-body {
+      padding: 16px 18px;
+      max-height: 74vh;
+      overflow-y: auto;
+    }
+
+    /* Gamified Club widgets */
+    .streak-dots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .streak-dot {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .streak-dot.lit {
+      background: rgba(255, 105, 0, 0.2);
+      border-color: var(--social-orange);
+      color: #FFFFFF;
+    }
+    .scratch-box {
+      background: linear-gradient(135deg, #FF6900, #B93800);
+      color: #FFFFFF;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px dashed rgba(255,255,255,0.65);
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="app-header-top">
+        <div class="venue-id">
+          <a href="/" class="logo-badge" title="Back to S[#]CIAL Website">S<span>[#]</span>CIAL</a>
+          <div>
+            <div style="font-size:0.66rem; color:#6E655F; line-height:1.1;">You are sitting at</div>
+            <div style="font-size:0.84rem; font-weight:800; line-height:1.2;">Cyber Hub SOCIAL</div>
+          </div>
+        </div>
+        <!-- Clicking Table opens Share Table QR for Co-Ordering! -->
+        <button id="tableQrBtn" class="table-pill-btn" title="Tap to share Table QR so friends can order in the same batch">
+          <span class="live-dot" style="width:6px; height:6px;"></span>
+          <span id="activeTableLabel">Table: T-24</span>
+          <span style="font-size:0.85rem;">⊞</span>
+        </button>
+      </div>
+
+      <div class="greeting-strip">
+        <div>
+          ★ <strong id="activeDinerBadge">Aryan Sharma</strong> ·
+          <span id="tierHeaderBadge">Tier 3 VVIP</span>
+        </div>
+        <span class="mono" style="color:#4ADE80; font-size:0.66rem;" id="tableMatesCountBadge">3 AT TABLE</span>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE BODY -->
+    <main class="app-body" id="appBody"></main>
+
+    <!-- FLOATING CART BAR -->
+    <div id="cartFloat" class="cart-float" role="button" tabindex="0">
+      <div>
+        <div class="mono" style="font-size:0.72rem; font-weight:800;" id="cartSummaryTop">0 ITEMS IN ROUND</div>
+        <div style="font-size:0.75rem; opacity:0.92;">Ordering as <strong id="cartOrderingAs">Aryan</strong> · Tap to fire</div>
+      </div>
+      <div style="font-weight:800; font-size:0.92rem;">REVIEW ROUND →</div>
+    </div>
+
+    <!-- REDESIGNED BOTTOM NAV BAR (Center # Scan-to-Join SOCIAL Space!) -->
+    <nav class="bottom-nav" aria-label="App Navigation">
+      <button class="bnav-btn active" data-tab="menu"><span class="ico">🍽️</span><span>Menu</span></button>
+      <button class="bnav-btn" data-tab="orders">
+        <span class="ico">🍹</span>
+        <span>Orders</span>
+        <span class="bnav-badge" id="activeOrdersBadge" style="display:none;">0</span>
+      </button>
+      <button class="bnav-center-scan" id="centerHashScanBtn" aria-label="Scan Entry or Table QR to Join SOCIAL Space">
+        <span class="scan-hash-orb">#</span>
+        <span class="scan-label">SCAN IN</span>
+      </button>
+      <button class="bnav-btn" data-tab="bill">
+        <span class="ico">🧾</span>
+        <span>Pay Bill</span>
+        <span class="bnav-badge" id="billLockBadge">🔒</span>
+      </button>
+      <button class="bnav-btn" data-tab="club"><span class="ico">⚡</span><span>Club</span></button>
+    </nav>
+  </div>
+
+  <!-- 1. SHARE TABLE QR & CO-ORDERER MODAL -->
+  <dialog id="tableQrDialog" class="app-sheet">
+    <div class="sheet-head">
+      <strong class="stencil" style="font-size:1.15rem;">SHARE TABLE QR · CO-ORDER</strong>
+      <button type="button" class="close-dlg" data-close="tableQrDialog" style="border:none; background:none; font-size:1.3rem; cursor:pointer;">✕</button>
+    </div>
+    <div id="tableQrDialogBody" class="sheet-body"></div>
+  </dialog>
+
+  <!-- 2. CENTER # SCAN-TO-JOIN SOCIAL SPACE (ENTRY QR & GUARD PASS) MODAL -->
+  <dialog id="scanSpaceDialog" class="app-sheet" style="background:#171717; color:#FFFFFF; border:1.5px solid #FF6900;">
+    <div class="sheet-head" style="border-bottom-color:rgba(255,255,255,0.12);">
+      <strong class="stencil" style="font-size:1.15rem; color:#FF6900;">S[#]CIAL SPACE · QR SCANNER</strong>
+      <button type="button" class="close-dlg" data-close="scanSpaceDialog" style="border:none; background:none; color:#FFFFFF; font-size:1.3rem; cursor:pointer;">✕</button>
+    </div>
+    <div id="scanSpaceBody" class="sheet-body"></div>
+  </dialog>
+
+  <!-- 3. ITEM CUSTOMIZATION MODAL -->
+  <dialog id="customizeDialog" class="app-sheet">
+    <div class="sheet-head">
+      <strong class="stencil" style="font-size:1.1rem;" id="custTitle">CUSTOMIZE ITEM</strong>
+      <button type="button" class="close-dlg" data-close="customizeDialog" style="border:none; background:none; font-size:1.3rem; cursor:pointer;">✕</button>
+    </div>
+    <div id="customizeBody" class="sheet-body"></div>
+  </dialog>
+
+  <!-- 4. REPEAT LAST VS CUSTOMIZE NEW MODAL -->
+  <dialog id="repeatDialog" class="app-sheet">
+    <div class="sheet-head">
+      <strong class="stencil" style="font-size:1.1rem;">REPEAT LAST CUSTOMIZATION?</strong>
+      <button type="button" class="close-dlg" data-close="repeatDialog" style="border:none; background:none; font-size:1.3rem; cursor:pointer;">✕</button>
+    </div>
+    <div id="repeatBody" class="sheet-body"></div>
+  </dialog>
+
+  <!-- 5. CART REVIEW MODAL -->
+  <dialog id="cartDialog" class="app-sheet">
+    <div class="sheet-head">
+      <strong class="stencil" style="font-size:1.15rem;">CONFIRM NEW ROUND</strong>
+      <button type="button" class="close-dlg" data-close="cartDialog" style="border:none; background:none; font-size:1.3rem; cursor:pointer;">✕</button>
+    </div>
+    <div id="cartDialogBody" class="sheet-body"></div>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack"></div>
+  <script src="/js/qr-util.js"></script>
+  <script src="/js/splash-ttt.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
