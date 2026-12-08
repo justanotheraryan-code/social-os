@@ -96,7 +96,7 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (pathname === '/api/health' && method === 'GET') {
-      return sendJson(res, 200, { ok: true, service: 'S(#)CIAL OS v2', clients: sseClients.size });
+      return sendJson(res, 200, { ok: true, service: 'S(#)CIAL OS v2.1', clients: sseClients.size });
     }
 
     if (pathname === '/api/state' && method === 'GET') {
@@ -124,6 +124,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     const wlMatch = pathname.match(/^\/api\/waitlist\/([^/]+)$/);
+    if (wlMatch && method === 'GET') {
+      return sendJson(res, 200, { status: store.getWaitlistStatus(decodeURIComponent(wlMatch[1])) });
+    }
+
     if (wlMatch && method === 'PATCH') {
       const body = await readJsonBody(req);
       const entry = store.updateWaitlist(decodeURIComponent(wlMatch[1]), body);
@@ -185,6 +189,26 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { item, state: store.getPublicSnapshot() });
     }
 
+    // 86 Board — sold-out toggle
+    const menuAvailMatch = pathname.match(/^\/api\/menu\/([^/]+)\/availability$/);
+    if (menuAvailMatch && method === 'PATCH') {
+      const body = await readJsonBody(req);
+      const item = store.setMenuAvailability(decodeURIComponent(menuAvailMatch[1]), body.available);
+      return sendJson(res, 200, { item, state: store.getPublicSnapshot() });
+    }
+
+    // Happenings calendar (moment marketing & rituals)
+    if (pathname === '/api/happenings' && method === 'GET') {
+      const outlet = parsedUrl.searchParams.get('outlet');
+      const list = (store.state.happenings || []).filter((h) => !outlet || h.outlets.includes('all') || h.outlets.includes(outlet));
+      return sendJson(res, 200, { happenings: list });
+    }
+    const rsvpMatch = pathname.match(/^\/api\/happenings\/([^/]+)\/rsvp$/);
+    if (rsvpMatch && method === 'POST') {
+      const happening = store.rsvpHappening(decodeURIComponent(rsvpMatch[1]));
+      return sendJson(res, 200, { happening, state: store.getPublicSnapshot() });
+    }
+
     // Smart Bar Batch Action
     if (pathname === '/api/bar/batch-action' && method === 'POST') {
       const body = await readJsonBody(req);
@@ -241,7 +265,8 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, state: snapshot });
     }
   } catch (err) {
-    return sendJson(res, 400, { error: err.message });
+    const notFound = /not found/i.test(err.message);
+    return sendJson(res, notFound ? 404 : 400, { error: err.message });
   }
 
   const pageRoutes = {
@@ -251,7 +276,9 @@ const server = http.createServer(async (req, res) => {
     '/ops': 'ops.html',
     '/ops/': 'ops.html',
     '/pitch': 'pitch.html',
-    '/pitch/': 'pitch.html'
+    '/pitch/': 'pitch.html',
+    '/brand': 'brand.html',
+    '/brand/': 'brand.html'
   };
 
   if (pageRoutes[pathname]) {
@@ -273,5 +300,6 @@ server.listen(PORT, () => {
   console.log(`  ├─ Brand Website & Splash   : http://localhost:${PORT}/`);
   console.log(`  ├─ Guest Mobile App (PWA)   : http://localhost:${PORT}/app`);
   console.log(`  ├─ Staff Ops & Bar KDS      : http://localhost:${PORT}/ops`);
-  console.log(`  └─ Executive Pitch Deck     : http://localhost:${PORT}/pitch\n`);
+  console.log(`  ├─ Executive Pitch Deck     : http://localhost:${PORT}/pitch`);
+  console.log(`  └─ Brand Language Book      : http://localhost:${PORT}/brand\n`);
 });

@@ -242,6 +242,14 @@
     }
 
     /* Collapsible Entry QR Drawer (calm, appears only when requested) */
+    /* v2 — Happenings calendar */
+    .happenings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .happening { display: flex; flex-direction: column; padding: 20px; min-height: 210px; background: var(--social-surface); }
+    .happening h3 { font-weight: 400; font-size: 1.35rem; margin: 8px 0 6px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .happening-date { font-size: 0.68rem; color: var(--social-orange); letter-spacing: 0.1em; font-weight: 700; }
+    .happening-hook { margin: 0; font-weight: 600; color: #F7F3EC; font-size: 1rem; }
+    .happening-fact { margin: 6px 0 0; color: var(--social-muted); font-size: 0.84rem; }
+
     .entry-drawer {
       margin-top: 22px;
       overflow: hidden;
@@ -524,6 +532,7 @@
       <a href="#spaces" class="nav-link">Spaces</a>
       <a href="#menu" class="nav-link">Menu</a>
       <a href="#pocket" class="nav-link">App</a>
+      <a href="#happenings" class="nav-link">Happening</a>
       <a href="#club" class="nav-link">Club</a>
     </nav>
 
@@ -741,6 +750,20 @@
       </div>
     </section>
 
+    <!-- CHAPTER: HAPPENINGS (moment marketing & rituals) -->
+    <section class="chapter" id="happenings">
+      <div class="chapter-head reveal">
+        <div>
+          <div class="chapter-label">This Week · <span id="happeningsOutlet">Hauz Khas SOCIAL</span></div>
+          <h2 class="chapter-title">Kuch na kuch toh chal raha hai.</h2>
+        </div>
+        <p class="chapter-lead">
+          Weekly rituals, match nights, open mics and markets. Pick an outlet above and the calendar follows. RSVP from the table app.
+        </p>
+      </div>
+      <div class="happenings-grid reveal" id="happeningsList"></div>
+    </section>
+
     <!-- CHAPTER 5: THE SOCIAL CLUB -->
     <section class="chapter" id="club">
       <div class="chapter-head reveal">
@@ -823,6 +846,7 @@
   </footer>
 
   <div class="toast-stack" id="toastStack"></div>
+  <script src="/js/voice.js"></script>
   <script src="/js/splash-ttt.js"></script>
   <script src="/js/site.js"></script>
 </body>

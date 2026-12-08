@@ -1,8 +1,9 @@
-const CACHE_NAME = 'social-os-v3';
+const CACHE_NAME = 'social-os-v4';
 const SHELL_ASSETS = [
   '/app',
   '/styles/tokens.css',
   '/js/app.js',
+  '/js/voice.js',
   '/js/qr-util.js',
   '/js/splash-ttt.js',
   '/manifest.json',
@@ -47,6 +48,9 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Every other API call is live data (waitlist tracker, happenings, mutations): never serve from cache.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Cache-first for static assets so menu browsing has zero lag
   if (event.request.method === 'GET') {

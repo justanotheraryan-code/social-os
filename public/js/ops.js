@@ -3,7 +3,9 @@
 let state = null;
 let serverOffsetMs = 0;
 let currentView = location.hash ? location.hash.replace('#', '') : 'bar';
-if (!['bar', 'waitlist', 'floor', 'kitchen'].includes(currentView)) currentView = 'bar';
+if (!['bar', 'waitlist', 'floor', 'kitchen', 'eighty6', 'shift'].includes(currentView)) currentView = 'bar';
+const esc = (v) => window.SocialVoice.esc(v);
+let eightySixFilter = '';
 
 function toast(msg) {
   const stack = document.getElementById('toastStack');
@@ -108,7 +110,7 @@ function renderAlerts() {
         <div>
           <strong style="color:#38BDF8;">🔔 TABLE ${p.tableId} (${p.serverName}):</strong>
           <span class="pill pill-blue" style="margin:0 6px;">${p.type}</span>
-          ${p.note || 'Guest requested assistance'}
+          ${esc(p.note || 'Guest requested assistance')}
         </div>
         <button class="btn btn-dark btn-sm" data-resolve-ping="${p.tableId}|${p.id}">Mark Handled ✓</button>
       </div>
@@ -182,7 +184,7 @@ function renderBarView(wrap) {
                     ${b.tickets.map((t) => `
                       <span class="ticket-chip" style="${t.nudged ? 'border-color:#EF4444; background:rgba(239,68,68,0.16);' : ''}">
                         <strong style="color:var(--social-orange);">${t.tableId}</strong> · ${t.qty}×
-                        <span style="color:#D4CEC9; font-weight:500;">(${t.orderedBy || t.guestName})</span>
+                        <span style="color:#D4CEC9; font-weight:500;">(${esc(t.orderedBy || t.guestName)})</span>
                       </span>
                     `).join('')}
                   </div>
@@ -216,7 +218,7 @@ function renderBarView(wrap) {
                   ${renderTimerBadge(t.activeDeadline, t.nudged, t.delayCompApplied)}
                 </div>
                 <div style="font-weight:700; font-size:0.88rem; margin-top:4px;">${t.qty}× ${t.name}</div>
-                <div style="font-size:0.72rem; color:var(--social-muted);">Ordered by ${t.orderedBy || t.guestName} · ${t.variant}</div>
+                <div style="font-size:0.72rem; color:var(--social-muted);">Ordered by ${esc(t.orderedBy || t.guestName)} · ${t.variant}</div>
               </div>
               <button class="btn ${t.status === 'ready' ? 'btn-dark' : 'btn-orange'} btn-sm" data-item-bump="${t.id}" data-item-next="${next}">
                 ${t.status === 'ready' ? 'Delivered ✓' : 'Pull Ready →'}
@@ -279,7 +281,7 @@ function renderWaitlistView(wrap) {
             <div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="mono" style="background:var(--social-orange); color:#fff; padding:4px 9px; border-radius:7px; font-weight:800;">${w.token}</span>
-                <strong style="font-size:1.02rem;">${w.guestName}</strong>
+                <strong style="font-size:1.02rem;">${esc(w.guestName)}</strong>
                 <span class="pill pill-neutral">${w.partySize} Guests</span>
                 <span class="pill pill-orange">${w.zonePreference}</span>
                 <span class="pill ${w.status === 'notified' ? 'pill-green' : 'pill-amber'}">
@@ -287,8 +289,8 @@ function renderWaitlistView(wrap) {
                 </span>
               </div>
               <div style="font-size:0.78rem; color:var(--social-muted); margin-top:6px;">
-                ${w.phone} · <strong>${w.loyaltyTier}</strong> (${w.reservationType}) · Waiting ${minsSince(w.joinedAt)}m
-                ${w.notes ? `<br/><span style="color:#FDE68A;">Note: ${w.notes}</span>` : ''}
+                ${esc(w.phone)} · <strong>${esc(w.loyaltyTier)}</strong> (${esc(w.reservationType)}) · Waiting ${minsSince(w.joinedAt)}m
+                ${w.notes ? `<br/><span style="color:#FDE68A;">Note: ${esc(w.notes)}</span>` : ''}
               </div>
             </div>
 
@@ -454,7 +456,7 @@ function renderKitchenView(wrap) {
                   ${renderTimerBadge(k.activeDeadline, k.nudged, k.delayCompApplied)}
                 </div>
                 <div style="font-weight:700; font-size:0.94rem; margin-top:4px;">${k.qty}× ${k.name}</div>
-                <div style="font-size:0.74rem; color:var(--social-muted);">${k.variant} · Ordered by <strong>${k.orderedBy || k.guestName}</strong> (Round ${k.roundNumber})</div>
+                <div style="font-size:0.74rem; color:var(--social-muted);">${k.variant} · Ordered by <strong>${esc(k.orderedBy || k.guestName)}</strong> (Round ${k.roundNumber})</div>
               </div>
               <div style="display:flex; gap:6px; align-items:center;">
                 <button class="btn btn-dark btn-sm" data-k-eta="${k.id}" title="Add +2 mins synced to Guest App">+2m</button>
@@ -472,7 +474,7 @@ function renderKitchenView(wrap) {
           <div class="ticket-row">
             <div>
               <strong class="mono" style="color:#38BDF8;">${p.tableId}</strong> · <strong>${p.type}</strong>
-              <div style="font-size:0.76rem; color:var(--social-muted); margin-top:3px;">${p.note || ''} · Server: ${p.serverName}</div>
+              <div style="font-size:0.76rem; color:var(--social-muted); margin-top:3px;">${esc(p.note || '')} · Server: ${p.serverName}</div>
             </div>
             <button class="btn btn-dark btn-sm" data-kp-res="${p.tableId}|${p.id}">Done ✓</button>
           </div>
@@ -515,6 +517,92 @@ function renderKitchenView(wrap) {
   );
 }
 
+// ---------- [ 86 ] SOLD-OUT BOARD ----------
+function renderEightySixView(wrap) {
+  const q = eightySixFilter.toLowerCase();
+  const cats = new Map(state.categories.map((c) => [c.id, c.label]));
+  const items = state.menu.filter((m) => !q || m.name.toLowerCase().includes(q));
+  const out = items.filter((m) => m.available === false);
+  const on = items.filter((m) => m.available !== false);
+  const row = (m) => `
+    <div class="ticket-row" style="${m.available === false ? 'border-color:#EF4444;' : ''}">
+      <div>
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span class="diet-mark ${m.veg ? 'veg' : 'nonveg'}"></span>
+          <strong>${esc(m.name)}</strong>
+          ${m.available === false ? '<span class="stamp deva red" style="font-size:0.7rem">ख़त्म</span>' : ''}
+        </div>
+        <div class="mono" style="font-size:0.72rem; color:var(--social-muted); margin-top:3px;">${esc(cats.get(m.category) || m.category)} · ₹${m.price}${m.eightySixedAt ? ` · 86'd ${minsSince(m.eightySixedAt)}m ago` : ''}</div>
+      </div>
+      <button class="btn ${m.available === false ? 'btn-orange' : 'btn-dark'} btn-sm" data-86="${esc(m.id)}" data-86-to="${m.available === false ? '1' : '0'}">${m.available === false ? 'Back on' : '86 it'}</button>
+    </div>`;
+  wrap.innerHTML = `
+    <div class="bar-layout">
+      <aside class="lane-panel" style="order:-1;">
+        <div class="mono" style="font-size:0.7rem; color:#F87171; font-weight:800;">OFF THE MENU NOW</div>
+        <h3 class="stencil" style="margin:4px 0 12px; font-size:1.3rem;">${out.length} SOLD OUT</h3>
+        ${out.map(row).join('') || '<div style="color:var(--social-muted); font-size:0.88rem;">Nothing 86\'d. Full menu live.</div>'}
+      </aside>
+      <div class="lane-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div class="mono" style="font-size:0.7rem; color:#F87171; font-weight:800;">SYNCED TO EVERY GUEST PHONE · INSTANT</div>
+            <h2 class="stencil" style="margin:2px 0 0; font-size:1.45rem;">86 BOARD</h2>
+          </div>
+          <input id="filter86" value="${esc(eightySixFilter)}" placeholder="Find a dish or drink" style="background:#141110; color:#fff; border:1px solid var(--social-border-dark); border-radius:8px; padding:8px 12px; min-width:220px;" />
+        </div>
+        ${on.map(row).join('') || '<div style="color:var(--social-muted)">No matches.</div>'}
+      </div>
+    </div>`;
+  const f = document.getElementById('filter86');
+  f.addEventListener('input', () => { eightySixFilter = f.value; renderEightySixView(wrap); const g = document.getElementById('filter86'); g.focus(); g.setSelectionRange(g.value.length, g.value.length); });
+  wrap.querySelectorAll('[data-86]').forEach((b) => b.addEventListener('click', async () => {
+    const available = b.dataset['86To'] === '1';
+    const res = await fetch(`/api/menu/${encodeURIComponent(b.dataset['86'])}/availability`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ available }) });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || window.SocialVoice.say('genericError', {}, 'ops'));
+    state = data.state; renderAll();
+    toast(window.SocialVoice.say(available ? 'backOn' : 'soldOutStaff', { name: data.item.name }, 'ops'));
+  }));
+}
+
+// ---------- [ SHIFT ] LIVE REPORT ----------
+function renderShiftView(wrap) {
+  const sh = state.computed.shift;
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+  const maxUnits = Math.max(1, ...sh.topSellers.map((t) => t.units));
+  const kpi = (label, value, sub, color = 'var(--social-orange)') => `
+    <div class="lane-panel" style="padding:16px;">
+      <div class="mono" style="font-size:0.68rem; color:var(--social-muted); letter-spacing:0.1em;">${label}</div>
+      <div class="stencil" style="font-size:1.8rem; color:${color}; margin-top:4px;">${value}</div>
+      <div style="font-size:0.76rem; color:var(--social-muted);">${sub}</div>
+    </div>`;
+  wrap.innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:14px;">
+      ${kpi('SETTLED TONIGHT', inr(sh.settledRevenue), `${sh.settledBills} bills · avg ${inr(sh.avgBill)}`)}
+      ${kpi('OPEN TABS', inr(sh.openTabValue), `${sh.openUnits} units still on tables`, '#FBBF24')}
+      ${kpi('COVERS SERVED', sh.coversServed, 'guests settled this shift', '#F7F3EC')}
+      ${kpi('ON-TIME LINES', `${sh.slaOnTimePct}%`, `${sh.slaTotals.nudged} nudged · ${sh.slaTotals.comped} comped`, sh.slaOnTimePct >= 90 ? '#4ADE80' : '#F87171')}
+      ${kpi('PING RESPONSE', sh.avgPingResolveSec === null ? '—' : `${Math.round(sh.avgPingResolveSec / 60 * 10) / 10}m`, `${sh.pingsResolved} pings closed`, '#38BDF8')}
+    </div>
+    <div class="bar-layout">
+      <div class="lane-panel">
+        <div class="mono" style="font-size:0.7rem; color:var(--social-orange); font-weight:800;">BY UNITS · ALL TABLES TONIGHT</div>
+        <h2 class="stencil" style="margin:2px 0 14px; font-size:1.45rem;">WHAT'S MOVING</h2>
+        ${sh.topSellers.map((t) => `
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.88rem;"><strong>${esc(t.name)}</strong><span class="mono">${t.units} · ${inr(t.revenue)}</span></div>
+            <div style="height:8px; background:rgba(255,255,255,0.06); border-radius:4px; margin-top:5px; overflow:hidden;"><div style="height:100%; width:${(t.units / maxUnits) * 100}%; background:var(--social-orange);"></div></div>
+          </div>`).join('')}
+      </div>
+      <aside class="lane-panel">
+        <div class="mono" style="font-size:0.7rem; color:#F87171; font-weight:800;">86 LOG</div>
+        <h3 class="stencil" style="margin:4px 0 12px; font-size:1.3rem;">SOLD OUT</h3>
+        ${sh.eightySixed.length ? sh.eightySixed.map((e) => `<div class="ticket-row"><strong>${esc(e.name)}</strong><span class="mono" style="font-size:0.72rem; color:var(--social-muted);">${minsSince(e.since)}m</span></div>`).join('') : '<div style="color:var(--social-muted); font-size:0.88rem;">Full menu live.</div>'}
+      </aside>
+    </div>`;
+}
+
 function renderAll() {
   if (!state) return;
   if (state.serverNow) serverOffsetMs = state.serverNow - Date.now();
@@ -525,7 +613,11 @@ function renderAll() {
   if (currentView === 'bar') renderBarView(wrap);
   else if (currentView === 'waitlist') renderWaitlistView(wrap);
   else if (currentView === 'floor') renderFloorView(wrap);
+  else if (currentView === 'eighty6') renderEightySixView(wrap);
+  else if (currentView === 'shift') renderShiftView(wrap);
   else renderKitchenView(wrap);
+  const c86 = document.getElementById('cnt86');
+  if (c86) c86.textContent = state.menu.filter((m) => m.available === false).length;
 }
 
 // 1-second live ticking countdown for Bar & Kitchen KDS
@@ -551,6 +643,11 @@ document.querySelectorAll('.ops-tab').forEach((t) => {
   });
 });
 
+window.addEventListener('hashchange', () => {
+  const v = location.hash.replace('#', '');
+  if (['bar', 'waitlist', 'floor', 'kitchen', 'eighty6', 'shift'].includes(v)) { currentView = v; renderAll(); }
+});
+
 document.getElementById('resetDemoBtn')?.addEventListener('click', async () => {
   const res = await fetch('/api/reset', { method: 'POST' });
   const data = await res.json();
@@ -570,7 +667,8 @@ async function init() {
     'init', 'state', 'waitlist_joined', 'waitlist_updated', 'table_updated',
     'table_ping', 'ping_resolved', 'order_placed', 'item_updated', 'item_nudged',
     'timer_fast_forwarded', 'delay_comp_triggered', 'bar_batch_updated',
-    'bill_locked', 'bill_reopened', 'bill_paid', 'reset'
+    'bill_locked', 'bill_reopened', 'bill_paid', 'reset',
+    'menu_availability', 'happening_rsvp', 'club_updated'
   ].forEach((n) => ev.addEventListener(n, onUpdate));
 }
 

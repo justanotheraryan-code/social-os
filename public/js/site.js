@@ -155,6 +155,7 @@ function renderAll() {
   renderOutlets();
   renderMenuTabs();
   renderMenuPaper();
+  renderHappenings();
 }
 
 function renderOutlets() {
@@ -300,26 +301,88 @@ document.getElementById('waitlistForm')?.addEventListener('submit', async (e) =>
     appState = data.state;
     renderAll();
 
-    const pass = document.getElementById('waitlistPassResult');
-    pass.style.display = 'block';
-    pass.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="mono" style="font-size:0.72rem; color:#4ADE80; font-weight:700;">GUARD GATE PASS ISSUED</span>
-        <strong class="stencil" style="font-size:1.5rem; color:var(--social-orange);">${data.entry.token}</strong>
-      </div>
-      <div style="font-weight:600; font-size:0.94rem; margin-top:6px;">
-        ${data.entry.guestName} · ${data.entry.partySize} guests (${data.entry.zonePreference})
-      </div>
-      <div style="font-size:0.8rem; color:var(--social-muted); margin-top:4px;">
-        Estimated wait ~${data.entry.quotedWaitMin} mins. Show this pass at the gate when it turns green.
-      </div>
-    `;
+    localStorage.setItem('social_wl_id', data.entry.id);
+    renderPassTracker();
     e.target.reset();
-    toast(`Gate Pass ${data.entry.token} issued — synced live with Venue Ops.`);
+    toast(window.SocialVoice.say('waitlistJoined', { token: data.entry.token, min: data.entry.quotedWaitMin }, 'site'));
   } catch (err) {
     toast(err.message);
   }
 });
+
+// ---------- LIVE GATE PASS TRACKER (survives reloads; updates over SSE) ----------
+const esc = (v) => window.SocialVoice.esc(v);
+let lastPassStatus = null;
+
+async function renderPassTracker() {
+  const id = localStorage.getItem('social_wl_id');
+  const pass = document.getElementById('waitlistPassResult');
+  if (!id || !pass) return;
+  let st;
+  try {
+    const res = await fetch(`/api/waitlist/${encodeURIComponent(id)}`);
+    if (res.status === 404) { localStorage.removeItem('social_wl_id'); pass.style.display = 'none'; return; }
+    st = (await res.json()).status;
+  } catch { return; }
+  document.getElementById('entryDrawer')?.classList.add('open');
+  const ready = st.status === 'notified';
+  const seated = st.status === 'seated';
+  const color = ready ? '#4ADE80' : seated ? 'var(--social-steel)' : 'var(--social-orange)';
+  const headline = ready ? window.SocialVoice.say('waitlistReady', { table: st.assignedTableId || 'your table' }, 'site')
+    : seated ? `Seated at ${esc(st.assignedTableId)}. Enjoy the time.`
+    : st.status === 'waiting' ? `${st.partiesAhead} ${st.partiesAhead === 1 ? 'party' : 'parties'} ahead · ~${st.etaMin} min`
+    : 'Pass closed.';
+  pass.style.display = 'block';
+  pass.style.borderColor = color;
+  pass.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="mono" style="font-size:0.72rem; color:${color}; font-weight:700;">${ready ? '● GATE PASS IS GREEN' : seated ? 'SEATED' : '● LIVE GATE PASS'}</span>
+      <strong class="stencil" style="font-size:1.5rem; color:${color};">${esc(st.token)}</strong>
+    </div>
+    <div style="font-weight:600; font-size:1rem; margin-top:6px;">${headline}</div>
+    <div style="font-size:0.8rem; color:var(--social-muted); margin-top:4px;">
+      ${esc(st.guestName)} · ${st.partySize} guests · ${esc(st.zonePreference)}
+    </div>
+    ${st.status === 'waiting' ? `<div style="height:6px; background:rgba(255,255,255,0.08); border-radius:3px; margin-top:10px; overflow:hidden;"><div style="height:100%; width:${Math.max(6, Math.min(100, 100 - (st.etaMin / Math.max(1, st.quotedWaitMin)) * 100))}%; background:var(--social-orange); transition:width .6s var(--ease-social);"></div></div>` : ''}
+    <button type="button" id="clearPassBtn" style="margin-top:10px; background:none; border:none; color:var(--social-muted); font-size:0.74rem; cursor:pointer; padding:0;">${seated ? 'Clear pass' : 'Leave the list'}</button>
+  `;
+  if (ready && lastPassStatus && lastPassStatus !== 'notified') {
+    toast(window.SocialVoice.say('waitlistReady', { table: st.assignedTableId || 'your table' }, 'site'));
+    if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  }
+  lastPassStatus = st.status;
+  document.getElementById('clearPassBtn')?.addEventListener('click', async () => {
+    if (!seated && st.status !== 'cancelled') {
+      await fetch(`/api/waitlist/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'cancelled' }) });
+    }
+    localStorage.removeItem('social_wl_id');
+    pass.style.display = 'none';
+  });
+}
+
+// ---------- HAPPENINGS (moment-marketing calendar, filtered by the selected outlet) ----------
+function renderHappenings() {
+  const wrap = document.getElementById('happeningsList');
+  if (!wrap || !appState?.happenings) return;
+  const outlet = appState.outlets.find((o) => o.id === selectedOutletId);
+  const label = document.getElementById('happeningsOutlet');
+  if (label && outlet) label.textContent = outlet.name;
+  const list = appState.happenings
+    .filter((h) => h.outlets.includes('all') || h.outlets.includes(selectedOutletId))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const fmt = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  wrap.innerHTML = list.map((h) => `
+    <article class="happening b-box">
+      <div class="mono happening-date">${fmt(h.date).toUpperCase()} · ${esc(h.time)}</div>
+      <h3 class="stencil">${esc(h.title)}</h3>
+      <p class="happening-hook">${esc(h.hook)}</p>
+      <p class="happening-fact">${esc(h.fact)}</p>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:12px;">
+        <span class="hashtag">${esc(h.tag)}</span>
+        <span class="mono" style="font-size:0.7rem; color:var(--social-muted);">${h.clubOnly ? 'CLUB · VVIP+' : `${h.rsvps || 0} going`}</span>
+      </div>
+    </article>`).join('') || '<p style="color:var(--social-muted)">Quiet week here. Check another outlet.</p>';
+}
 
 document.getElementById('replaySplashBtn')?.addEventListener('click', () => {
   window.openSocialSplashGame?.(false);
@@ -337,9 +400,11 @@ async function init() {
       renderAll();
     } catch {}
   };
-  ['init', 'state', 'waitlist_joined', 'waitlist_updated', 'table_updated', 'order_placed', 'item_updated', 'bar_batch_updated', 'bill_paid', 'reset'].forEach((n) => {
+  ['init', 'state', 'waitlist_joined', 'waitlist_updated', 'table_updated', 'order_placed', 'item_updated', 'bar_batch_updated', 'bill_paid', 'reset', 'happening_rsvp', 'menu_availability'].forEach((n) => {
     ev.addEventListener(n, onUpdate);
   });
+  ['waitlist_updated', 'waitlist_joined', 'reset'].forEach((n) => ev.addEventListener(n, renderPassTracker));
+  renderPassTracker();
 }
 
 init();

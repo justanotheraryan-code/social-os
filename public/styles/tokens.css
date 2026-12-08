@@ -19,6 +19,8 @@
   --social-border-light: #E6DFD5;
   --social-muted: #A69D96;
   --social-muted-dark: #6D645D;
+  --social-steel: #B8B2AC;          /* aluminium plate / metadata (v2) */
+  --social-steel-edge: #5E5853;
 
   --status-green: #16A34A;
   --status-green-bg: rgba(22, 163, 74, 0.14);
@@ -466,6 +468,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pill-red { background: var(--status-red-bg); color: #F87171; border: 1px solid rgba(248,113,113,0.32); }
 .pill-blue { background: var(--status-blue-bg); color: #38BDF8; border: 1px solid rgba(56,189,248,0.32); }
 .pill-neutral { background: rgba(255,255,255,0.06); color: #D4CEC9; border: 1px solid rgba(255,255,255,0.12); }
+
+/* ---------- v2 SIGNATURE ASSETS (docs/BRAND-LANGUAGE.md §3.3) ---------- */
+/* Pincode plate — hyperlocal signage, every outlet carries its pincode */
+.pin-plate {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+  color: var(--social-steel); padding: 3px 8px; border-radius: var(--radius-sm);
+  border: 1px solid var(--social-steel-edge);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+}
+.pin-plate::before { content: '['; color: var(--social-orange); }
+.pin-plate::after { content: ']'; color: var(--social-orange); }
+
+/* Stencil stamp — HOUSE HIT / ख़त्म / PAID. One per card. */
+.stamp {
+  display: inline-block; font-family: var(--font-stencil); text-transform: uppercase; letter-spacing: 0.08em;
+  font-size: 0.78rem; color: var(--social-orange); border: 2px solid currentColor; border-radius: 4px;
+  padding: 2px 8px; transform: rotate(-2deg); line-height: 1.2;
+}
+.stamp.deva { font-family: var(--font-deva); font-weight: 900; letter-spacing: 0; }
+.stamp.red { color: #F87171; }
+.stamp.green { color: #4ADE80; }
+
+/* Hashtag-as-noun */
+.hashtag { font-family: var(--font-mono); font-weight: 700; color: var(--social-orange); letter-spacing: 0.02em; }
+.hashtag .deva { font-family: var(--font-deva); font-weight: 800; }
+
+/* Sold out (86) state for any card */
+.is-86 { position: relative; filter: grayscale(0.85); opacity: 0.55; pointer-events: none; }
+.is-86-badge { position: absolute; top: 10px; right: 10px; z-index: 2; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }

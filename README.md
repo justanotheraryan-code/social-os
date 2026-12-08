@@ -24,6 +24,20 @@ A complete, zero-lag full-stack product pitch for **SOCIAL (Impresario Entertain
 4. **Executive Pitch Deck & Fleet ROI Simulator (`/pitch`)**
    - Field teardown of Table T-24 (`₹11,588` / 8 rounds), online review audit, DotPe vs. S(#)CIAL OS comparison matrix, interactive 50-outlet ROI calculator, and 90-day rollout plan.
 
+## v2.1 — Brand Language & Platform Upgrade (Dec 2026)
+
+**Brand language:** [`docs/BRAND-LANGUAGE.md`](docs/BRAND-LANGUAGE.md) covers how SOCIAL speaks, which languages and scripts it uses, the 5-rung **Register Ladder** (Street → Floor → Service → Money → Formal), the **understand vs respond** split ("fact in English, feeling in Hinglish"), the culture it's building, and the visual and asset system. It is rendered live at **`/brand`**.
+
+| Area | What's new |
+|---|---|
+| **Shared voice** (`public/js/voice.js`) | One copy bank with fact/feel layers. `SocialVoice.say(moment, vars, surface)` picks the register per surface. Used by the site, app, ops and brand book. |
+| **86 Board** (`/ops#eighty6`, `PATCH /api/menu/:id/availability`) | Staff mark dishes sold out. Guest app and Expo app grey them out with a ख़त्म stamp instantly, and the server refuses orders for them. |
+| **Shift Report** (`/ops#shift`) | Settled revenue, open tabs, covers, on-time line %, ping response time, top sellers, 86 log. |
+| **Happenings** (`GET /api/happenings`, `POST /api/happenings/:id/rsvp`) | Moment-marketing calendar (rituals, match nights, open mics, Satrangi Mela). Shown on the website per outlet, with RSVP in the app's Club tab; club-only events are gated by tier. |
+| **Live Gate Pass tracker** (`GET /api/waitlist/:id`) | After joining from the website, guests see parties ahead and ETA, and the pass turns green over SSE when staff call them. It survives reloads. |
+| **Hardening** | Guest-typed fields are sanitised server-side and escaped in ops. The client can't forge `priceDelta`. Qty is capped. Double-pay is blocked. Missing records return 404. The service worker no longer caches live `/api/*` reads. Persisted v1 `state.json` files migrate forward automatically. |
+| **Design tokens** | Steel, pincode plate, stencil stamp, hashtag and `.is-86` are added to `tokens.css` and mirrored in `mobile/src/theme.ts`. Ops tabs use bracket labels instead of emoji. |
+
 ## Run Locally (Zero Dependencies Required)
 
 ```bash
@@ -33,6 +47,7 @@ npm start
 #   Guest App PWA : http://localhost:3000/app
 #   Staff Ops KDS : http://localhost:3000/ops
 #   Pitch Deck    : http://localhost:3000/pitch
+#   Brand Book    : http://localhost:3000/brand
 ```
 
 ## Deploy to Cloud

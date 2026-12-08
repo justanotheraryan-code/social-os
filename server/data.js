@@ -4,6 +4,8 @@
 const OUTLETS = [
   {
     id: 'cyber-hub',
+    pincode: '122002',
+    devaName: 'गुरुग्राम',
     name: 'Cyber Hub SOCIAL',
     city: 'Gurugram',
     address: 'DLF Tower 10th Rd Shop 04A, Ground Floor, DLF Cyber Hub, Tower 08C, DLF Phase 2, Sector 25',
@@ -18,6 +20,8 @@ const OUTLETS = [
   },
   {
     id: 'hauz-khas',
+    pincode: '110016',
+    devaName: 'हौज़ ख़ास',
     name: 'Hauz Khas SOCIAL',
     city: 'New Delhi',
     address: '9A & 12, Hauz Khas Village, New Delhi 110016',
@@ -32,6 +36,8 @@ const OUTLETS = [
   },
   {
     id: 'church-street',
+    pincode: '560001',
+    devaName: 'चर्च स्ट्रीट',
     name: 'Church Street SOCIAL',
     city: 'Bengaluru',
     address: '46/1, Cobalt Building, Church Street, Bengaluru 560001',
@@ -46,6 +52,8 @@ const OUTLETS = [
   },
   {
     id: 'khar',
+    pincode: '400052',
+    devaName: 'खार',
     name: 'Khar SOCIAL',
     city: 'Mumbai',
     address: 'Rohan Plaza, 5th Road, Ram Krishna Nagar, Khar West, Mumbai 400052',
@@ -60,6 +68,8 @@ const OUTLETS = [
   },
   {
     id: 'indiranagar',
+    pincode: '560075',
+    devaName: 'इंदिरानगर',
     name: 'Indiranagar SOCIAL',
     city: 'Bengaluru',
     address: 'Plot 37, 80 Feet Road, Hal 3rd Stage, Indiranagar, Bengaluru 560075',
@@ -73,6 +83,24 @@ const OUTLETS = [
     totalTables: 24
   }
 ];
+
+
+// HAPPENINGS — the moment-marketing & ritual calendar (R1 voice). Dates are relative to "today" at seed time.
+// Stand-in programming modelled on the public pattern: weekly rituals, festivals, culture nights, inclusive markets.
+const HAPPENINGS_TEMPLATE = [
+  { id: 'hp-lliit-tue', title: 'LLIIT Tuesday', kind: 'ritual', dayOffset: 0, time: '6 PM onwards', outlets: ['all'], hook: 'Do LLIIT. Ek pe ek.', fact: '1+1 on LLIIT jars, 6 PM to close', tag: '#LLIIT', clubOnly: false },
+  { id: 'hp-works-day', title: 'SOCIAL Works Day Pass', kind: 'work', dayOffset: 1, time: '10 AM – 5 PM', outlets: ['church-street', 'indiranagar', 'cyber-hub'], hook: 'Laptop khol, scene set.', fact: 'Desk, Wi-Fi, bottomless filter coffee · ₹499 redeemable on food', tag: '#SOCIALWorks', clubOnly: false },
+  { id: 'hp-doosra-stadium', title: 'Doosra Stadium', kind: 'culture', dayOffset: 2, time: '7:30 PM · live screening', outlets: ['all'], hook: 'Stadium full hai? Doosra wala khula hai.', fact: 'Big-screen match night · buckets for the table', tag: '#DoosraStadium', clubOnly: false },
+  { id: 'hp-open-mic', title: 'Unplugged on the Chhat', kind: 'culture', dayOffset: 3, time: '9 PM', outlets: ['hauz-khas'], hook: 'Mic khula hai. Dil bhi.', fact: 'Open mic on the rooftop · 12 slots · sign up at the bar', tag: '#छत', clubOnly: false },
+  { id: 'hp-satrangi', title: 'Satrangi Mela', kind: 'community', dayOffset: 5, time: '1 PM – 8 PM', outlets: ['khar', 'hauz-khas'], hook: 'Sab ka mela.', fact: 'LGBTQIA+ flea market · local makers · free entry', tag: '#SatrangiMela', clubOnly: false },
+  { id: 'hp-90s-night', title: 'Rewind: 90s Friendship Night', kind: 'culture', dayOffset: 6, time: '8 PM', outlets: ['all'], hook: 'Band bajao, dost bulao.', fact: '90s Bollywood DJ set · bring your crew of 4+', tag: '#HumMilenge', clubOnly: false },
+  { id: 'hp-club-preview', title: 'Club Night: New Drop Preview', kind: 'club', dayOffset: 4, time: '7 PM', outlets: ['cyber-hub'], hook: 'Pehle aap. Literally.', fact: 'VVIP & All Access taste the new drinks menu first', tag: '#SOCIALClub', clubOnly: true }
+];
+
+function buildHappenings(now = Date.now()) {
+  const day = 86400000;
+  return HAPPENINGS_TEMPLATE.map((h) => ({ ...h, date: new Date(now + h.dayOffset * day).toISOString().slice(0, 10), rsvps: 0 }));
+}
 
 const MENU_CATEGORIES = [
   { id: 'food', label: 'Food', bracketLabel: '[FOOD]', style: 'bracket', image: '/assets/momos.svg' },
@@ -806,7 +834,9 @@ function createInitialState() {
     outletId: 'cyber-hub',
     outlets: OUTLETS,
     categories: MENU_CATEGORIES,
-    menu: MENU_ITEMS,
+    menu: MENU_ITEMS.map((m) => ({ ...m, available: true })),
+    happenings: buildHappenings(now),
+    shiftLedger: { settledRevenue: 48620, settledBills: 31, coversServed: 104, pingsResolved: 0, pingResolveSecTotal: 0 },
     tables: [
       {
         id: 'T-24',
@@ -1361,5 +1391,6 @@ module.exports = {
   OUTLETS,
   MENU_CATEGORIES,
   MENU_ITEMS,
+  buildHappenings,
   createInitialState
 };

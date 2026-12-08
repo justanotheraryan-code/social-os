@@ -2,7 +2,17 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const EventEmitter = require('events');
-const { createInitialState } = require('./data');
+const { createInitialState, buildHappenings, MENU_ITEMS } = require('./data');
+
+// Strip markup from anything a guest can type. Names, notes and pings are rendered by
+// several clients via innerHTML, so we neutralise at the single point of entry.
+function clean(value, maxLen = 80) {
+  return String(value ?? '')
+    .replace(/[<>"'`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
 
 const STATE_FILE = path.join(__dirname, 'state.json');
 
@@ -25,7 +35,7 @@ class SocialStore extends EventEmitter {
         const raw = fs.readFileSync(STATE_FILE, 'utf8');
         const parsed = JSON.parse(raw);
         if (parsed && parsed.tables && parsed.menu && parsed.orders && parsed.loyaltyProfile?.quests) {
-          return parsed;
+          return this.migrate(parsed);
         }
       }
     } catch (err) {
@@ -34,6 +44,17 @@ class SocialStore extends EventEmitter {
     const fresh = createInitialState();
     this.saveState(fresh);
     return fresh;
+  }
+
+  // v1 → v2 forward migration for persisted state files
+  migrate(st) {
+    if (!Array.isArray(st.happenings)) st.happenings = buildHappenings();
+    if (!st.shiftLedger) st.shiftLedger = { settledRevenue: 48620, settledBills: 31, coversServed: 104, pingsResolved: 0, pingResolveSecTotal: 0 };
+    const seedById = new Map(MENU_ITEMS.map((m) => [m.id, m]));
+    st.menu = st.menu.map((m) => ({ ...(seedById.get(m.id) || {}), ...m, available: m.available !== false }));
+    const fresh = createInitialState();
+    st.outlets = st.outlets.map((o) => ({ ...(fresh.outlets.find((f) => f.id === o.id) || {}), ...o }));
+    return st;
   }
 
   saveState(stateObj = this.state) {
@@ -349,6 +370,7 @@ class SocialStore extends EventEmitter {
         socialProof,
         bills,
         openPings,
+        shift: this.computeShift(),
         summary: {
           waitingParties: activeWaitlist.length,
           waitingCovers: activeWaitlist.reduce((s, w) => s + Number(w.partySize), 0),
@@ -376,16 +398,16 @@ class SocialStore extends EventEmitter {
     const entry = {
       id: `WL-${100 + nextNum}`,
       token: `#S${String(nextNum).padStart(2, '0')}`,
-      guestName: (guestName || 'Guest').trim(),
-      phone: (phone || '+91 98XXX XXXXX').trim(),
+      guestName: clean(guestName, 40) || 'Guest',
+      phone: clean(phone, 20) || '+91 98XXX XXXXX',
       partySize: Math.max(1, Math.min(16, Number(partySize) || 2)),
-      zonePreference: zonePreference || 'Main Floor',
-      reservationType: reservationType || 'Entry QR Scan',
-      loyaltyTier: loyaltyTier || 'Tier 2 · VIP',
+      zonePreference: clean(zonePreference, 30) || 'Main Floor',
+      reservationType: clean(reservationType, 30) || 'Entry QR Scan',
+      loyaltyTier: clean(loyaltyTier, 30) || 'Tier 2 · VIP',
       joinedAt: new Date().toISOString(),
       quotedWaitMin,
       status: 'waiting',
-      notes: (notes || '').trim(),
+      notes: clean(notes, 120),
       assignedTableId: null
     };
 
@@ -450,11 +472,11 @@ class SocialStore extends EventEmitter {
   joinTableMate(tableId, name) {
     const table = this.state.tables.find((t) => t.id === tableId);
     if (!table) throw new Error('Table not found');
-    const clean = (name || '').trim();
-    if (!clean) throw new Error('Name required');
+    const mate = clean(name, 40);
+    if (!mate) throw new Error('Name required');
     table.tablemates = table.tablemates || [];
-    if (!table.tablemates.includes(clean)) {
-      table.tablemates.push(clean);
+    if (!table.tablemates.includes(mate)) {
+      table.tablemates.push(mate);
       table.partySize = Math.max(table.partySize || 1, table.tablemates.length);
     }
     this.broadcast('table_updated');
@@ -492,8 +514,8 @@ class SocialStore extends EventEmitter {
     if (!table) throw new Error('Table not found');
     const ping = {
       id: `ping-${crypto.randomBytes(3).toString('hex')}`,
-      type: type || 'Call Server',
-      note: note || '',
+      type: clean(type, 30) || 'Call Server',
+      note: clean(note, 120),
       createdAt: new Date().toISOString(),
       resolved: false
     };
@@ -507,7 +529,12 @@ class SocialStore extends EventEmitter {
     const table = this.state.tables.find((t) => t.id === tableId);
     if (!table) throw new Error('Table not found');
     const ping = (table.pings || []).find((p) => p.id === pingId);
-    if (ping) ping.resolved = true;
+    if (ping && !ping.resolved) {
+      ping.resolved = true;
+      ping.resolvedAt = new Date().toISOString();
+      this.state.shiftLedger.pingsResolved += 1;
+      this.state.shiftLedger.pingResolveSecTotal += Math.round((Date.now() - new Date(ping.createdAt).getTime()) / 1000);
+    }
     this.broadcast('ping_resolved');
     return ping;
   }
@@ -543,7 +570,7 @@ class SocialStore extends EventEmitter {
       table.status = 'ordering';
     }
 
-    const placer = (orderedBy || table.guestName || 'Guest').trim();
+    const placer = clean(orderedBy, 40) || table.guestName || 'Guest';
     if (table.tablemates && !table.tablemates.includes(placer)) {
       table.tablemates.push(placer);
     }
@@ -556,14 +583,17 @@ class SocialStore extends EventEmitter {
     const builtItems = items.map((reqItem) => {
       const m = menuById.get(reqItem.menuId);
       if (!m) throw new Error(`Unknown menu item: ${reqItem.menuId}`);
+      if (m.available === false) throw new Error(`${m.name} is sold out tonight. Pick something else?`);
       const initialPrepSec = Math.max(60, Number(m.prepMinutes || 5) * 60);
-      const unitRate = Number(m.price) + Number(reqItem.priceDelta || 0);
+      const allowedDeltas = new Set([0, ...(m.customizationGroups || []).flatMap((g) => g.options.map((o) => Number(o.priceDelta || 0)))]);
+      const requestedDelta = Number(reqItem.priceDelta || 0);
+      const unitRate = Number(m.price) + (allowedDeltas.has(requestedDelta) ? requestedDelta : 0);
       return {
         id: `itm-${crypto.randomBytes(4).toString('hex')}`,
         menuId: m.id,
         name: m.name,
-        variant: reqItem.variant || m.defaultVariant || 'Regular',
-        qty: Math.max(1, Number(reqItem.qty) || 1),
+        variant: clean(reqItem.variant, 60) || m.defaultVariant || 'Regular',
+        qty: Math.min(20, Math.max(1, Number(reqItem.qty) || 1)),
         rate: unitRate,
         veg: m.veg,
         taxType: m.taxType,
@@ -715,6 +745,7 @@ class SocialStore extends EventEmitter {
     }
     const order = this.state.orders.find((o) => o.id === table.currentOrderId);
     if (!order) throw new Error('No active order for this table');
+    if (order.paid) throw new Error('This bill is already paid');
 
     order.paid = true;
     order.paidAt = new Date().toISOString();
@@ -722,6 +753,10 @@ class SocialStore extends EventEmitter {
     order.paymentMethod = method;
     order.splitMode = splitMode;
     const bill = this.computeBill(order, table.serviceChargeOptIn);
+
+    this.state.shiftLedger.settledRevenue += bill.payableAmount;
+    this.state.shiftLedger.settledBills += 1;
+    this.state.shiftLedger.coversServed += Number(table.partySize || 1);
 
     const earnedPoints = Math.round(bill.payableAmount * 0.05);
     if (table.id === 'T-24') {
@@ -732,6 +767,84 @@ class SocialStore extends EventEmitter {
     table.status = 'cleaning';
     this.broadcast('bill_paid');
     return { bill, earnedPoints, paymentMethod: method };
+  }
+
+  // 86 Board — mark a dish/drink sold out (or back on). Guests see it greyed out instantly.
+  setMenuAvailability(menuId, available) {
+    const item = this.state.menu.find((m) => m.id === menuId);
+    if (!item) throw new Error('Menu item not found');
+    item.available = Boolean(available);
+    item.eightySixedAt = item.available ? null : new Date().toISOString();
+    this.broadcast('menu_availability');
+    return item;
+  }
+
+  // Guest-facing live tracker for a waitlist token (position, parties ahead, ETA).
+  getWaitlistStatus(id) {
+    const entry = this.state.waitlist.find((w) => w.id === id);
+    if (!entry) throw new Error('Waitlist entry not found');
+    const queue = this.state.waitlist.filter((w) => w.status === 'waiting');
+    const idx = queue.findIndex((w) => w.id === id);
+    const elapsedMin = Math.floor((Date.now() - new Date(entry.joinedAt).getTime()) / 60000);
+    return {
+      id: entry.id,
+      token: entry.token,
+      guestName: entry.guestName,
+      partySize: entry.partySize,
+      zonePreference: entry.zonePreference,
+      status: entry.status,
+      assignedTableId: entry.assignedTableId,
+      partiesAhead: idx >= 0 ? idx : 0,
+      quotedWaitMin: entry.quotedWaitMin,
+      etaMin: entry.status === 'waiting' ? Math.max(1, entry.quotedWaitMin - elapsedMin) : 0
+    };
+  }
+
+  rsvpHappening(id) {
+    const h = (this.state.happenings || []).find((x) => x.id === id);
+    if (!h) throw new Error('Happening not found');
+    h.rsvps = (h.rsvps || 0) + 1;
+    this.broadcast('happening_rsvp');
+    return h;
+  }
+
+  // Live shift report for the floor manager.
+  computeShift() {
+    const ledger = this.state.shiftLedger || { settledRevenue: 0, settledBills: 0, coversServed: 0, pingsResolved: 0, pingResolveSecTotal: 0 };
+    let openTabValue = 0;
+    let openUnits = 0;
+    const sellers = new Map();
+    const slaTotals = { onTime: 0, nudged: 0, comped: 0 };
+    for (const order of this.state.orders) {
+      for (const r of order.rounds) {
+        for (const it of r.items) {
+          const line = Number(it.rate) * Number(it.qty);
+          if (!order.paid) { openTabValue += line * (1 - Number(order.discountPct || 0) / 100); openUnits += Number(it.qty); }
+          const s = sellers.get(it.menuId) || { menuId: it.menuId, name: it.name, units: 0, revenue: 0 };
+          s.units += Number(it.qty);
+          s.revenue += line;
+          sellers.set(it.menuId, s);
+          if (it.delayCompApplied) slaTotals.comped += 1;
+          else if (it.nudged) slaTotals.nudged += 1;
+          else slaTotals.onTime += 1;
+        }
+      }
+    }
+    const lines = slaTotals.onTime + slaTotals.nudged + slaTotals.comped;
+    return {
+      settledRevenue: Math.round(ledger.settledRevenue),
+      settledBills: ledger.settledBills,
+      avgBill: ledger.settledBills ? Math.round(ledger.settledRevenue / ledger.settledBills) : 0,
+      coversServed: ledger.coversServed,
+      openTabValue: Math.round(openTabValue),
+      openUnits,
+      slaOnTimePct: lines ? Math.round((slaTotals.onTime / lines) * 100) : 100,
+      slaTotals,
+      avgPingResolveSec: ledger.pingsResolved ? Math.round(ledger.pingResolveSecTotal / ledger.pingsResolved) : null,
+      pingsResolved: ledger.pingsResolved,
+      topSellers: Array.from(sellers.values()).sort((a, b) => b.units - a.units).slice(0, 6),
+      eightySixed: this.state.menu.filter((m) => m.available === false).map((m) => ({ id: m.id, name: m.name, since: m.eightySixedAt }))
+    };
   }
 
   // Gamified SOCIAL Club mutations

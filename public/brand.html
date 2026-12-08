@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S[#]CIAL — Brand Language Book</title>
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <style>
+    body { background: var(--social-black); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px 96px; }
+    .hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; align-items: end; }
+    .hero h1 { font-family: var(--font-stencil); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 0.95; margin: 0; text-transform: uppercase; }
+    .hero h1 em { font-style: normal; color: var(--social-orange); }
+    .hero p { color: #CFC7C0; max-width: 52ch; }
+    .kicker { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.18em; color: var(--social-steel); text-transform: uppercase; }
+    section { padding: 56px 0; border-top: 1px solid var(--social-border-dark); }
+    section > header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    section > header h2 { font-family: var(--font-stencil); font-weight: 400; font-size: 1.9rem; margin: 0; text-transform: uppercase; letter-spacing: 0.03em; }
+    section > header .num { font-family: var(--font-mono); color: var(--social-orange); font-size: 0.8rem; }
+    section > header p { color: var(--social-muted); margin: 0; flex-basis: 100%; max-width: 70ch; }
+    .grid { display: grid; gap: 16px; }
+    .g2 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+    .card { background: var(--social-surface); border: 1px solid var(--social-border-dark); border-radius: var(--radius-md); padding: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card p { margin: 0; color: #CFC7C0; font-size: 0.9rem; }
+    .swatch { border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--social-border-dark); }
+    .swatch .chip { height: 96px; }
+    .swatch .meta { padding: 12px 14px; background: var(--social-surface); font-size: 0.82rem; }
+    .swatch .meta code { font-family: var(--font-mono); color: var(--social-steel); font-size: 0.75rem; }
+    .ratio { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-top: 18px; }
+    .type-row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; padding: 18px 0; border-bottom: 1px dashed var(--social-border-dark); align-items: baseline; }
+    .type-row .label { font-family: var(--font-mono); font-size: 0.74rem; color: var(--social-steel); }
+    table.ladder { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table.ladder th, table.ladder td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--social-border-dark); vertical-align: top; }
+    table.ladder th { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; color: var(--social-steel); text-transform: uppercase; }
+    .rung { font-family: var(--font-stencil); color: var(--social-orange); font-size: 1.2rem; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--social-border-dark); border-radius: var(--radius-md); overflow: hidden; }
+    .split > div { padding: 22px; }
+    .split > div + div { background: var(--social-surface); border-left: 1px solid var(--social-border-dark); }
+    .demo-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--social-border-dark); font-size: 0.9rem; }
+    .demo-line .feel { color: var(--social-orange); font-weight: 600; text-align: right; }
+    .surface-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .surface-tabs button { background: transparent; color: #CFC7C0; border: 1px solid var(--social-border-dark); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-family: var(--font-mono); font-size: 0.75rem; }
+    .surface-tabs button.on { color: var(--social-black); background: var(--social-orange); border-color: var(--social-orange); }
+    .copy-out { font-size: 0.92rem; }
+    .copy-out .row { display: grid; grid-template-columns: 150px 1fr 40px; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--social-border-dark); }
+    .copy-out .key { font-family: var(--font-mono); font-size: 0.72rem; color: var(--social-steel); }
+    .device { min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .device .show { min-height: 56px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .outlet-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--social-border-dark); gap: 12px; }
+    .outlet-row .deva { color: var(--social-orange); font-weight: 800; }
+    .dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .dodont ul { margin: 8px 0 0; padding-left: 18px; color: #CFC7C0; font-size: 0.9rem; line-height: 1.7; }
+    .tile-demo { aspect-ratio: 1.3; border-radius: var(--radius-md); background: radial-gradient(circle at 70% 20%, #FF8A33, var(--social-orange) 45%, #B84700); display: flex; align-items: flex-end; padding: 16px; font-family: var(--font-stencil); font-size: 1.3rem; color: #1A0F08; }
+    .paper { background: var(--social-paper); color: #231F1F; border-radius: var(--radius-md); padding: 20px; font-size: 0.85rem; }
+    .paper h4 { font-family: var(--font-stencil); font-weight: 400; margin: 0 0 8px; font-size: 1.1rem; border-bottom: 2px solid #231F1F; padding-bottom: 6px; }
+    .paper .ln { display: flex; justify-content: space-between; font-family: var(--font-mono); padding: 4px 0; border-bottom: 1px dotted #C9BFB3; }
+    @media (max-width: 860px) { .hero, .g2, .g3, .g4, .split, .dodont { grid-template-columns: 1fr; } .type-row { grid-template-columns: 1fr; } .split > div + div { border-left: none; border-top: 1px solid var(--social-border-dark); } }
+  </style>
+</head>
+<body class="industrial-grid">
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="nav-links">
+        <a class="nav-pill" href="/">Brand Site</a>
+        <a class="nav-pill" href="/app">Guest App</a>
+        <a class="nav-pill" href="/ops">Staff Ops</a>
+        <a class="nav-pill" href="/pitch">Pitch</a>
+        <a class="nav-pill active" href="/brand">Brand Book</a>
+      </div>
+      <a href="/" class="social-logo" style="font-size:1.5rem;color:#F7F3EC" aria-label="SOCIAL Home">S<span class="s-bracket-o"><span class="s-bracket-inner">#</span></span>CIAL</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="kicker">Brand Language Book · v2 · Dec 2026</div>
+        <h1>Painted on the<br/><em>same wall.</em></h1>
+      </div>
+      <p>SOCIAL is a neighbourhood third place: café by day, desk all afternoon, bar by night. The digital layer should feel like it came from the same brick, stencil and orange paint as the room. This page renders the system from the same tokens, copy bank and outlet data the product uses.</p>
+    </div>
+
+    <section>
+      <header><span class="num">01</span><h2>What we're building</h2><p>The culture comes first. The pixels follow it.</p></header>
+      <div class="grid g3">
+        <div class="card"><h3>Offline first</h3><p>The name is the thesis. Every screen exists to get you off the screen and into the room.</p></div>
+        <div class="card"><h3>Work · Play · Relax</h3><p>Weekday culture. Desk at 11, chai at 4, patiala at 9. The 2014 Hauz Khas pitch was a work-and-party space for founders.</p></div>
+        <div class="card"><h3>Hyperlocal</h3><p>Each outlet belongs to its pincode: local hero dishes, area events, pincode on the wall.</p></div>
+        <div class="card"><h3>Inclusive &amp; young</h3><p>21–30 at the core. Programmed inclusivity, never talking down.</p></div>
+        <div class="card"><h3>A stage for culture</h3><p>Emerging artists, comics, cricket, playlists. Pop culture is the calendar.</p></div>
+        <div class="card"><h3>Consistently good</h3><p>People come for reliably good, not exceptional. We sell time, so we never waste it.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <header><span class="num">02</span><h2>The Register Ladder</h2><p>Pick the register from the surface and what's at stake, not the mood. The closer the copy is to someone's money, time or safety, the lower the rung.</p></header>
+      <table class="ladder">
+        <thead><tr><th>Rung</th><th>Register</th><th>Where</th><th>Hinglish</th><th>Jokes</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="rung">R1</td><td><strong>Street</strong></td><td>Hero, splash, campaigns, happenings</td><td>Freely</td><td>Yes</td><td>Pull up a chair. We're <span class="deva">इधर ही</span>.</td></tr>
+          <tr><td class="rung">R2</td><td><strong>Floor</strong></td><td>Menu, tiles, tickers, empty states</td><td>One phrase</td><td>One per screen</td><td>What's on others' plates? Borrow without asking.</td></tr>
+          <tr><td class="rung">R3</td><td><strong>Service</strong></td><td>Status, waitlist, pings, staff screens</td><td>Tag only</td><td>No</td><td>Mixing at bar · ~4 min · <span class="hashtag">#paani</span></td></tr>
+          <tr><td class="rung">R4</td><td><strong>Money</strong></td><td>Bill, tax, payment, split, credits</td><td>No</td><td>No</td><td>₹50 delay credit applied to this bill.</td></tr>
+          <tr><td class="rung">R5</td><td><strong>Formal</strong></td><td>T&amp;Cs, GSTIN, press, partner decks</td><td>No</td><td>No</td><td>Prices are exclusive of applicable taxes.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <header><span class="num">03</span><h2>Understand vs respond</h2><p>Fact in English. Feeling in Hinglish. Never mix the two in one phrase. The fact carries the information and the feeling sits beside it as a tag.</p></header>
+      <div class="split">
+        <div>
+          <div class="kicker" style="margin-bottom:10px">Understand · rational layer</div>
+          <div class="demo-line"><span class="mono">18 min wait · 5 parties ahead</span></div>
+          <div class="demo-line"><span class="mono">₹695 · House Vodka · 60 ml</span></div>
+          <div class="demo-line"><span class="mono">Ready at bar</span></div>
+          <div class="demo-line"><span class="mono">Sold out tonight</span></div>
+        </div>
+        <div>
+          <div class="kicker" style="margin-bottom:10px">Respond · emotional layer</div>
+          <div class="demo-line"><span class="feel">Full house vibe</span></div>
+          <div class="demo-line"><span class="stamp">House Hit</span></div>
+          <div class="demo-line"><span class="hashtag">#cheers</span></div>
+          <div class="demo-line"><span class="stamp deva red">ख़त्म</span></div>
+        </div>
+      </div>
+      <p style="color:var(--social-muted);font-size:0.88rem;margin-top:16px">What guests respond to, strongest first: belonging/FOMO → ritual → nostalgia &amp; pop culture → status → value. Discounts work, but they're the least on-brand lever, so never lead with them on R1.</p>
+    </section>
+
+    <section>
+      <header><span class="num">04</span><h2>Live copy bank</h2><p>Rendered by <code class="mono">SocialVoice.say()</code>, the same function the app and ops use. Switch surfaces to see where the feel layer turns off.</p></header>
+      <div class="surface-tabs" id="surfaceTabs"></div>
+      <div class="copy-out" id="copyOut"></div>
+    </section>
+
+    <section>
+      <header><span class="num">05</span><h2>Colour</h2><p>One loud colour on raw surfaces. Orange is paint on concrete: about 70% stone, 20% paper, at most 10% orange.</p></header>
+      <div class="grid g4" id="swatches"></div>
+      <div class="ratio"><div style="flex:70;background:#141110;border:1px solid var(--social-border-dark)"></div><div style="flex:20;background:#F7F3EC"></div><div style="flex:10;background:#FF6900"></div></div>
+    </section>
+
+    <section>
+      <header><span class="num">06</span><h2>Type</h2><p>The stencil moves out of the artwork and into live UI: section heads, tiles, tokens and stamps.</p></header>
+      <div class="type-row"><span class="label">Saira Stencil One · display<br/>stand-in for licensed Montana</span><span class="stencil" style="font-size:2.6rem">Rave in the ruins</span></div>
+      <div class="type-row"><span class="label">Space Grotesk · UI &amp; body</span><span style="font-size:1.1rem">Slow mornings over coffee, long evenings over patiala, and a pocket app that keeps the rounds flowing.</span></div>
+      <div class="type-row"><span class="label">Noto Sans Devanagari 800–900<br/>tags &amp; stamps only, 1–3 words</span><span class="deva" style="font-size:2rem;font-weight:900">#पानी · #छत · इधर ही</span></div>
+      <div class="type-row"><span class="label">JetBrains Mono · numbers, tickets</span><span class="mono" style="font-size:1.05rem">ORDER 1026-2114-6 · T-24 · 03:42 · ₹11,588.00</span></div>
+    </section>
+
+    <section>
+      <header><span class="num">07</span><h2>Signature devices</h2><p>The physical anti-design (brick, stencil, aluminium, newspaper) turned into reusable digital parts.</p></header>
+      <div class="grid g3">
+        <div class="card device"><div class="show"><span class="social-logo" style="font-size:2rem">S<span class="s-bracket-o"><span class="s-bracket-inner">#</span></span>CIAL</span></div><div><h3>The bracket [ ]</h3><p>From the hash-O. Frames tiles, CTAs and stamps. One pair per element, never nested.</p></div></div>
+        <div class="card device"><div class="show"><span class="hashtag">#paani</span><span class="hashtag">#chhat</span><span class="hashtag"><span class="deva">#पानी</span></span></div><div><h3>Hashtag-as-noun</h3><p>Pings, zones and tags. It does the job emoji would do, with more attitude.</p></div></div>
+        <div class="card device"><div class="show"><span class="pin-plate">110016</span><span class="pin-plate">560001</span></div><div><h3>Pincode plate</h3><p>Steel mono plate on every outlet. The hyperlocal promise, made visible.</p></div></div>
+        <div class="card device"><div class="show"><span class="stamp">House Hit</span><span class="stamp green">Paid</span><span class="stamp deva red">ख़त्म</span></div><div><h3>Stencil stamp</h3><p>Rotated −2°. At most one per card. For hits, sold-outs and paid.</p></div></div>
+        <div class="card device"><div class="show" style="align-items:stretch"><div class="tile-demo" style="flex:1">[FOOD]</div></div><div><h3>Bracket tile</h3><p>Orange tile with a stencil word. Pair it with real photography so it has appetite appeal.</p></div></div>
+        <div class="card device"><div class="show" style="align-items:stretch"><div class="paper" style="flex:1"><h4>The Daily Pour</h4><div class="ln"><span>Banarasi Patiala</span><span>695</span></div><div class="ln"><span>Naga Chilli Toast</span><span>345</span></div></div></div><div><h3>Newspaper menu</h3><p>Paper, column rules, stencil heads. Used for the menu preview and e-bill.</p></div></div>
+      </div>
+    </section>
+
+    <section>
+      <header><span class="num">08</span><h2>Hyperlocal: outlets</h2><p>Live from <code class="mono">/api/state</code>. Every outlet carries its pincode plate and its Devanagari name.</p></header>
+      <div id="outlets"></div>
+    </section>
+
+    <section>
+      <header><span class="num">09</span><h2>Do / Don't</h2></header>
+      <div class="dodont">
+        <div class="card"><h3 style="color:#4ADE80">Do</h3><ul>
+          <li>Talk like a regular: "Pull up a chair."</li>
+          <li>Use short lines with a turn at the end.</li>
+          <li>Code-switch where a 25-year-old naturally would.</li>
+          <li>Put a fact next to every feeling.</li>
+          <li>Shoot food on orange with one quirky prop.</li>
+          <li>Use one easing curve: <span class="mono">cubic-bezier(.23,1,.32,1)</span>.</li>
+        </ul></div>
+        <div class="card"><h3 style="color:#F87171">Don't</h3><ul>
+          <li>"Valued guest", "kindly", "regret the inconvenience".</li>
+          <li>Joke on a bill, a payment or an error that cost money.</li>
+          <li>Translate into Hindi. Hinglish is switching, not translating.</li>
+          <li>Use emoji as decoration in functional UI.</li>
+          <li>Reuse SOCIAL's licensed fonts, artwork or photography.</li>
+          <li>Paint everything orange.</li>
+        </ul></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/voice.js"></script>
+  <script>
+    const { say, esc, BANK, SURFACE_RUNG } = window.SocialVoice;
+    const SAMPLE = { n: 3, name: 'Naga Chilli Cheese Toast', token: '#S05', min: 12, table: 'T-21', type: '#paani', title: 'LLIIT Tuesday', amount: '11,588' };
+
+    const swatches = [
+      ['Social Orange', '--social-orange', '#FF6900', 'CTAs, hash, live'],
+      ['Stone', '--social-black', '#141110', 'Page frame'],
+      ['Charcoal', '--social-surface', '#1E1918', 'Panels, nav'],
+      ['Menu Paper', '--social-paper', '#F7F3EC', 'Menu, e-bill'],
+      ['Steel', '--social-steel', '#B8B2AC', 'Plates, metadata'],
+      ['Veg / Ready', '--status-green', '#16A34A', 'Status only'],
+      ['Nudge', '--status-amber', '#F59E0B', 'Status only'],
+      ['86 / Blocked', '--status-red', '#EF4444', 'Status only']
+    ];
+    document.getElementById('swatches').innerHTML = swatches.map(([n, t, hex, use]) =>
+      `<div class="swatch"><div class="chip" style="background:${hex}"></div><div class="meta"><strong>${n}</strong><br/><code>${t} · ${hex}</code><br/><span style="color:var(--social-muted)">${use}</span></div></div>`).join('');
+
+    let surface = 'app';
+    function renderCopy() {
+      document.getElementById('surfaceTabs').innerHTML = Object.entries(SURFACE_RUNG).map(([s, r]) =>
+        `<button class="${s === surface ? 'on' : ''}" data-s="${s}">${s} · R${r}</button>`).join('');
+      document.getElementById('copyOut').innerHTML = Object.keys(BANK).map((k) =>
+        `<div class="row"><span class="key">${k}</span><span>${esc(say(k, SAMPLE, surface))}</span><span class="rung" style="font-size:0.9rem">R${BANK[k].rung}</span></div>`).join('');
+    }
+    document.getElementById('surfaceTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-s]'); if (!b) return;
+      surface = b.dataset.s; renderCopy();
+    });
+    renderCopy();
+
+    fetch('/api/state').then((r) => r.json()).then((st) => {
+      document.getElementById('outlets').innerHTML = st.outlets.map((o) =>
+        `<div class="outlet-row"><div><strong>${esc(o.name)}</strong> <span class="deva">${esc(o.devaName || '')}</span><br/><span style="color:var(--social-muted);font-size:0.85rem">${esc(o.vibe)}</span></div><span class="pin-plate">${esc(o.pincode || '------')}</span></div>`).join('');
+    });
+  </script>
+</body>
+</html>

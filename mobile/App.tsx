@@ -265,10 +265,11 @@ export default function App() {
                   {(lp.frequentMenuIds || []).map((id: string) => {
                     const m = state.menu.find((x: any) => x.id === id);
                     if (!m) return null;
+                    const soldOut = m.available === false;
                     return (
-                      <TouchableOpacity key={id} style={styles.usualChip} onPress={() => handleAddMenu(m)}>
+                      <TouchableOpacity key={id} style={[styles.usualChip, soldOut && styles.soldOut]} disabled={soldOut} onPress={() => handleAddMenu(m)}>
                         <Text style={{ color: T.white, fontWeight: '800', fontSize: 12 }}>{m.name}</Text>
-                        <Text style={{ color: T.orange, fontWeight: '800', fontSize: 11, marginTop: 4 }}>+1 GO · ₹{m.price}</Text>
+                        <Text style={{ color: soldOut ? T.red : T.orange, fontWeight: '800', fontSize: 11, marginTop: 4 }}>{soldOut ? 'ख़त्म · sold out tonight' : `+1 GO · ₹${m.price}`}</Text>
                       </TouchableOpacity>
                     );
                   })}
@@ -276,18 +277,26 @@ export default function App() {
               </View>
             )}
 
-            {state.menu.filter((m: any) => m.category === category && (!vegOnly || m.veg)).map((m: any) => {
+            {state.menu
+              .filter((m: any) => m.category === category && (!vegOnly || m.veg))
+              .sort((a: any, b: any) => Number(a.available === false) - Number(b.available === false))
+              .map((m: any) => {
               const qty = cart.filter((c) => c.menuId === m.id).reduce((s, x) => s + x.qty, 0);
+              const soldOut = m.available === false;
               return (
-                <View key={m.id} style={styles.itemRow}>
+                <View key={m.id} style={[styles.itemRow, soldOut && styles.soldOut]}>
                   <View style={{ flex: 1, paddingRight: 10 }}>
                     <Text style={styles.itemTitle}>{m.name}</Text>
                     <Text style={styles.itemDesc} numberOfLines={2}>{m.description}</Text>
                     <Text style={styles.itemPrice}>₹{m.price} · ~{m.prepMinutes}m {m.customizable ? '· Customizable' : ''}</Text>
                   </View>
-                  <TouchableOpacity style={[styles.addBtn, qty > 0 && styles.addBtnActive]} onPress={() => handleAddMenu(m)}>
-                    <Text style={[styles.addBtnText, qty > 0 && { color: T.white }]}>{qty > 0 ? `+ (${qty})` : 'ADD +'}</Text>
-                  </TouchableOpacity>
+                  {soldOut ? (
+                    <View style={styles.stamp}><Text style={styles.stampText}>ख़त्म</Text></View>
+                  ) : (
+                    <TouchableOpacity style={[styles.addBtn, qty > 0 && styles.addBtnActive]} onPress={() => handleAddMenu(m)}>
+                      <Text style={[styles.addBtnText, qty > 0 && { color: T.white }]}>{qty > 0 ? `+ (${qty})` : 'ADD +'}</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               );
             })}
@@ -505,6 +514,9 @@ const styles = StyleSheet.create({
   itemTitle: { fontWeight: '800', fontSize: 14, color: T.black },
   itemDesc: { fontSize: 12, color: T.muted, marginTop: 2 },
   itemPrice: { fontSize: 13, fontWeight: '800', color: T.black, marginTop: 4 },
+  soldOut: { opacity: 0.5 },
+  stamp: { borderWidth: 2, borderColor: T.red, borderRadius: 4, paddingHorizontal: 8, paddingVertical: 2, transform: [{ rotate: '-2deg' }] },
+  stampText: { color: T.red, fontWeight: '900', fontSize: 13 },
   addBtn: { borderWidth: 1.5, borderColor: T.orange, borderRadius: 8, paddingHorizontal: 11, paddingVertical: 7 },
   addBtnActive: { backgroundColor: T.orange },
   addBtnText: { color: T.orange, fontWeight: '800', fontSize: 12 },

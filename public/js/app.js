@@ -127,6 +127,10 @@ function handleMenuAddClick(menuId) {
   }
   const item = state.menu.find((m) => m.id === menuId);
   if (!item) return;
+  if (item.available === false) {
+    toast(window.SocialVoice.say('soldOut', { name: item.name }, 'app'));
+    return;
+  }
 
   const existingEntries = getCartItemsForMenuId(menuId);
   if (item.customizable && item.customizationGroups?.length) {
@@ -300,14 +304,14 @@ async function fireOrderRound(itemsToPlace) {
     body: JSON.stringify({ tableId: currentTableId, items: itemsToPlace, orderedBy: activeDinerName })
   });
   const data = await res.json();
-  if (!res.ok) return toast(`Order failed: ${data.error}`);
+  if (!res.ok) return toast(data.error || window.SocialVoice.say('genericError', {}, 'app'));
   state = data.state;
   cart = [];
   document.getElementById('cartDialog').close();
   currentTab = 'orders';
   syncNavButtons();
   renderAll();
-  toast(`Round ${data.round.roundNumber} fired by ${activeDinerName} — synced timer started!`);
+  toast(window.SocialVoice.say('orderPlaced', { n: data.round.roundNumber }, 'app'));
 }
 
 // ---------- TAB 1: MENU (With Tier > 1 "Your Usuals" below Menu Decisions!) ----------
@@ -316,7 +320,7 @@ function renderMenuTab(body) {
   const table = getActiveTable();
   const lp = state.loyaltyProfile;
   const locked = isOrderingLocked();
-  const trending = state.computed.socialProof.trendingItems.slice(0, 3);
+  const trending = state.computed.socialProof.trendingItems.filter((t) => t.available !== false).slice(0, 3);
   const usualItems = (lp.frequentMenuIds || []).map((id) => state.menu.find((m) => m.id === id)).filter(Boolean);
 
   let items = state.menu.filter((m) => {
@@ -329,6 +333,8 @@ function renderMenuTab(body) {
     if (selectedSubCategory !== 'All' && m.subCategory !== selectedSubCategory) return false;
     return true;
   });
+  // Sold-out (86'd) items sink to the bottom but stay visible, so guests know it exists and isn't just missing.
+  items = [...items.filter((m) => m.available !== false), ...items.filter((m) => m.available === false)];
 
   const subCats = ['All', ...new Set(state.menu.filter((m) => m.category === selectedCategory).map((m) => m.subCategory))];
 
@@ -383,7 +389,7 @@ function renderMenuTab(body) {
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                   <strong class="mono" style="font-size:0.78rem; color:#FF6900;">₹${u.price}</strong>
-                  <button type="button" data-usual-add="${u.id}" style="background:#FF6900; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.68rem; font-weight:800; cursor:pointer;" ${locked ? 'disabled' : ''}>+1 GO</button>
+                  ${u.available === false ? `<span class="stamp deva red" style="font-size:0.66rem;">ख़त्म</span>` : `<button type="button" data-usual-add="${u.id}" style="background:#FF6900; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.68rem; font-weight:800; cursor:pointer;" ${locked ? 'disabled' : ''}>+1 GO</button>`}
                 </div>
               </div>
             `).join('')}
@@ -425,8 +431,9 @@ function renderMenuTab(body) {
       ${items.length === 0 ? `<p style="text-align:center; color:#6E655F; padding:24px 0;">No items match that filter.</p>` : items.map((m) => {
         const entries = getCartItemsForMenuId(m.id);
         const totalInCart = entries.reduce((s, e) => s + e.qty, 0);
+        const soldOut = m.available === false;
         return `
-          <div class="dish-row">
+          <div class="dish-row ${soldOut ? 'is-86' : ''}">
             <div class="dish-thumb-wrap">
               <img src="${m.image}" alt="${m.name}" />
               ${m.flavorTag ? `<span class="dish-flavor-tag" style="background:${m.accentColor || '#171717'};">${m.flavorTag}</span>` : ''}
@@ -444,7 +451,7 @@ function renderMenuTab(body) {
                   <strong class="mono" style="font-size:0.93rem;">₹${m.price}</strong>
                   ${m.customizable ? `<div style="font-size:0.63rem; color:#FF6900; font-weight:700;">Customizable</div>` : ''}
                 </div>
-                ${totalInCart > 0 ? `
+                ${soldOut ? `<span class="stamp deva red" title="Sold out tonight">ख़त्म</span>` : totalInCart > 0 ? `
                   <div style="display:inline-flex; align-items:center; gap:8px; background:var(--social-orange); color:#fff; border-radius:8px; padding:4px 8px; font-weight:800;">
                     <button type="button" data-dec="${m.id}" style="border:none; background:none; color:#fff; font-weight:900; cursor:pointer; font-size:1rem;">−</button>
                     <span class="mono" style="font-size:0.84rem;">${totalInCart}</span>
@@ -480,6 +487,7 @@ function renderMenuTab(body) {
   body.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => handleMenuAddClick(b.dataset.add)));
   body.querySelectorAll('[data-usual-add]').forEach((b) => b.addEventListener('click', () => {
     const item = state.menu.find((m) => m.id === b.dataset.usualAdd);
+    if (item && item.available === false) return toast(window.SocialVoice.say('soldOut', { name: item.name }, 'app'));
     if (item && !isOrderingLocked()) {
       addItemToCartDirect(item, item.defaultVariant || 'Regular', 0);
       toast(`Quick-added your usual: ${item.name}!`);
@@ -931,6 +939,43 @@ function renderBillTab(body) {
 
 // ---------- TAB 4: GAMIFIED SOCIAL CLUB (Official Tiers + Streaks + Quests + Scratch Drop + Passport) ----------
 
+// ---------- HAPPENINGS (R1 voice: hook in Hinglish, fact in English) ----------
+const rsvpd = new Set(JSON.parse(localStorage.getItem('social_rsvps') || '[]'));
+
+function renderHappeningsBlock() {
+  const outletId = state.outletId;
+  const tier = state.loyaltyProfile.tierLevel;
+  const list = (state.happenings || [])
+    .filter((h) => h.outlets.includes('all') || h.outlets.includes(outletId))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 5);
+  if (!list.length) return '';
+  const fmt = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  return `
+    <div style="background:#171717; color:#fff; border-radius:16px; padding:16px; margin-bottom:14px; border:1px solid rgba(255,255,255,0.08);">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
+        <span class="stencil" style="font-size:1.15rem;">HAPPENING HERE</span>
+        <span class="mono" style="font-size:0.62rem; color:#B8B2AC;">THIS WEEK</span>
+      </div>
+      ${list.map((h) => {
+        const locked = h.clubOnly && tier < 3;
+        const going = rsvpd.has(h.id);
+        return `
+        <div style="display:grid; grid-template-columns:56px 1fr auto; gap:10px; align-items:center; padding:10px 0; border-top:1px dashed rgba(255,255,255,0.1);">
+          <div class="mono" style="font-size:0.62rem; color:#FF6900; font-weight:800; line-height:1.3;">${fmt(h.date).toUpperCase()}</div>
+          <div>
+            <div style="font-weight:800; font-size:0.88rem;">${h.title} ${h.clubOnly ? '<span class="pill pill-orange" style="font-size:0.55rem; padding:1px 5px;">CLUB</span>' : ''}</div>
+            <div style="font-size:0.78rem; color:#FF8A33; font-weight:600;">${h.hook}</div>
+            <div style="font-size:0.7rem; color:#A69D96;">${h.fact} · ${h.time}</div>
+          </div>
+          <button type="button" class="btn ${going ? 'btn-dark' : 'btn-orange'} btn-sm" data-rsvp="${h.id}" ${going || locked ? 'disabled' : ''} style="${locked ? 'opacity:0.5;' : ''}">
+            ${going ? "I'm in" : locked ? 'VVIP+' : 'RSVP'}
+          </button>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
 function renderClubTab(body) {
   const lp = state.loyaltyProfile;
   const pct = Math.min(100, Math.round((lp.points / (lp.points + lp.pointsToNext)) * 100));
@@ -1049,10 +1094,22 @@ function renderClubTab(body) {
       `).join('')}
     </div>
 
+    ${renderHappeningsBlock()}
+
     <button type="button" id="playTttFromClubBtn" class="btn btn-dark" style="width:100%;">
       # Play S(#)CIAL Tic-Tac-Toe vs Bot (+25 Pts) →
     </button>
   `;
+
+  body.querySelectorAll('[data-rsvp]').forEach((b) => b.addEventListener('click', async () => {
+    const res = await fetch(`/api/happenings/${encodeURIComponent(b.dataset.rsvp)}/rsvp`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || window.SocialVoice.say('genericError', {}, 'app'));
+    rsvpd.add(b.dataset.rsvp);
+    localStorage.setItem('social_rsvps', JSON.stringify([...rsvpd]));
+    state = data.state; renderAll();
+    toast(window.SocialVoice.say('rsvpDone', { title: data.happening.title }, 'app'));
+  }));
 
   body.querySelectorAll('[data-demo-tier]').forEach((b) =>
     b.addEventListener('click', async () => {
@@ -1408,7 +1465,8 @@ async function init() {
     'init', 'state', 'waitlist_joined', 'waitlist_updated', 'table_updated',
     'order_placed', 'item_updated', 'item_nudged', 'timer_fast_forwarded',
     'delay_comp_triggered', 'bar_batch_updated', 'bill_locked', 'bill_reopened',
-    'bill_paid', 'club_updated', 'reset'
+    'bill_paid', 'club_updated', 'reset', 'menu_availability', 'happening_rsvp',
+    'table_ping', 'ping_resolved'
   ].forEach((n) => ev.addEventListener(n, onUpdate));
 }
 

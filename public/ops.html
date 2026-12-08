@@ -258,10 +258,12 @@
 
     <!-- MODULE TABS -->
     <div class="ops-tabs" role="tablist">
-      <button class="ops-tab active" data-view="bar">🍸 Smart Bar Batcher <span class="tab-count" id="cntBar">0</span></button>
-      <button class="ops-tab" data-view="waitlist">🛡️ Entry QR &amp; Guard Pass <span class="tab-count" id="cntWait">0</span></button>
-      <button class="ops-tab" data-view="floor">🗺️ Floor &amp; Rooms <span class="tab-count" id="cntFloor">0</span></button>
-      <button class="ops-tab" data-view="kitchen">🔥 Kitchen &amp; Pings <span class="tab-count" id="cntKitchen">0</span></button>
+      <button class="ops-tab active" data-view="bar">[ BAR ] Smart Batcher <span class="tab-count" id="cntBar">0</span></button>
+      <button class="ops-tab" data-view="waitlist">[ DOOR ] Waitlist &amp; Guard Pass <span class="tab-count" id="cntWait">0</span></button>
+      <button class="ops-tab" data-view="floor">[ FLOOR ] Tables &amp; Rooms <span class="tab-count" id="cntFloor">0</span></button>
+      <button class="ops-tab" data-view="kitchen">[ PASS ] Kitchen &amp; Pings <span class="tab-count" id="cntKitchen">0</span></button>
+      <button class="ops-tab" data-view="eighty6">[ 86 ] Sold-Out Board <span class="tab-count" id="cnt86">0</span></button>
+      <button class="ops-tab" data-view="shift">[ SHIFT ] Live Report</button>
     </div>
 
     <!-- ACTIVE MODULE WORKSPACE -->
@@ -269,6 +271,7 @@
   </main>
 
   <div class="toast-stack" id="toastStack"></div>
+  <script src="/js/voice.js"></script>
   <script src="/js/qr-util.js"></script>
   <script src="/js/ops.js"></script>
 </body>
